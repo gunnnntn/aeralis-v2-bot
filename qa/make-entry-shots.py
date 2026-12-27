@@ -5,15 +5,15 @@ from PIL import Image
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "qa", "shots-upgrade")
+SRC = os.path.join(ROOT, "qa", "shots-v2")
 OUT = os.path.join(ROOT, "screenshots")
 os.makedirs(OUT, exist_ok=True)
 
 FRAMES = [
-    ("vista.png", "1-vista.jpg"),
-    ("map.png", "2-map.jpg"),
-    ("quest.png", "3-quest.jpg"),
-    ("finale.png", "4-finale.jpg"),
+    ("road.png", "1-road.jpg"),
+    ("midshift.png", "2-midshift.jpg"),
+    ("maproad.png", "3-maproad.jpg"),
+    ("finale-road.png", "4-finale-road.jpg"),
 ]
 
 thumbs = []

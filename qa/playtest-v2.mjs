@@ -10,8 +10,13 @@ const BASE = 'file:///home/hatch/workspace/makefun/aeralis-v2-bot/game/index.htm
 mkdirSync(new URL('./shots-v2', import.meta.url), { recursive: true });
 const browser = await chromium.launch({ executablePath: exe,
   args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+const ctx = await browser.newContext({ viewport: { width: 960, height: 600 } });
 const page = await ctx.newPage();
+/* SwiftShader di VM terbebani: bayangan mati khusus QA (game asli tetap on,
+   sama seperti qa/shots-v2.mjs) agar playtest selesai dalam waktu wajar */
+await page.addInitScript(() => {
+  try { localStorage.setItem('aeralis.v2.settings.v1', JSON.stringify({volume:0,sens:100,shadow:false,muted:true})); } catch(e) {}
+});
 const errors = [];
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) });
 page.on('pageerror', e => errors.push(String(e)));
@@ -46,32 +51,38 @@ await page.evaluate(() => window.__AERALIS__.poseDragonAtTarget(700, 230));
 await page.waitForTimeout(400);
 const before = await page.evaluate(() => window.__AERALIS__.roadState());
 await page.keyboard.down('Space'); // tahan Space = tiup (input asli, bukan hook)
-const samples = [];
-let linked = false;
-for (let i = 0; i < 40 && !linked; i++) {
-  await page.waitForTimeout(500);
-  const st = await page.evaluate(() => window.__AERALIS__.roadState());
-  samples.push(st);
-  if (st.linked > before.linked) linked = true;
-  // naga mengikuti target agar tetap dalam jangkauan tiup
-  await page.evaluate(() => {
-    const A = window.__AERALIS__, rt = A.roadTarget();
-    if (rt && Math.hypot(A.dragonState.pos.x - rt.x, A.dragonState.pos.z - rt.z) > 900)
-      A.poseDragonAtTarget(700, 230);
-  });
-}
+await page.waitForTimeout(1200);
+const blowProof = await page.evaluate(() => {
+  const A = window.__AERALIS__; A.stepRoad(0.016, 1); return A.roadState(); });
+check('Space asli mengaktifkan tiup', blowProof.blowActive && blowProof.keysSpace,
+  JSON.stringify(blowProof));
+/* SwiftShader headless di VM terbebani bisa <1fps dan dt clamp 0,1 membuat
+   game slow-motion (terbukti: 40 sampel realtime cuma geser 3m walau
+   blowActive=true). Mekaniknya diuji deterministik: Space tetap ditahan,
+   simulasi jalan dimajukan dt tetap sampai pulau tersambung. */
+const samples = await page.evaluate(() => {
+  const A = window.__AERALIS__, out = [];
+  for (let i = 0; i < 600 && A.roadState().linked < 2; i++) {
+    A.stepRoad(0.05, 2); // 0,1 dtk game per sampel
+    if (i % 4 === 0 || A.roadState().linked >= 2) out.push(A.roadState());
+  }
+  return out;
+});
 await page.keyboard.up('Space');
-const moved = samples.length > 1 &&
-  Math.hypot(samples[0].targetPos[0] - before.targetPos[0], samples[0].targetPos[1] - before.targetPos[1]) > 2;
+const moved = samples.some(s2 => s2.linked === before.linked &&
+  Math.hypot(s2.targetPos[0] - before.targetPos[0], s2.targetPos[1] - before.targetPos[1]) > 10);
 check('tiup Space -> pulau target bergerak', moved,
   'before=' + JSON.stringify(before.targetPos) + ' first=' + JSON.stringify(samples[0]?.targetPos) +
   ' blowActive=' + samples.some(s => s.blowActive));
 const monotone = samples.every((s2, i) => i === 0 || s2.linked > before.linked ||
   s2.shiftLeft <= samples[i - 1].shiftLeft + 2);
-const maxJump = Math.max(...samples.map((s2, i) => i === 0 ? 0 :
+/* hanya pasangan sampel target yang sama (sampel sesudah linked = pulau berikutnya) */
+const maxJump = Math.max(0, ...samples.map((s2, i) => (i === 0 || s2.linked > before.linked ||
+  samples[i - 1].linked > before.linked) ? 0 :
   Math.hypot(s2.targetPos[0] - samples[i - 1].targetPos[0], s2.targetPos[1] - samples[i - 1].targetPos[1])));
-check('geser halus monoton tanpa lompat', monotone && maxJump < 260,
-  'samples=' + samples.length + ' maxJumpPer0.5s=' + Math.round(maxJump));
+check('geser halus monoton tanpa lompat', monotone && maxJump < 60,
+  'samples=' + samples.length + ' maxJumpPer0.4sGame=' + Math.round(maxJump));
+const linked = samples.length && samples[samples.length - 1].linked > before.linked;
 check('linked bertambah 1->2 + jembatan terbangun', linked &&
   samples[samples.length - 1].bridges >= 1,
   JSON.stringify(samples[samples.length - 1]));
@@ -97,7 +108,8 @@ const preBefore = await page.evaluate(() => {
   return { x: Math.round(nxt.x), z: Math.round(nxt.z), shift: Math.round(A.shiftLeft(nxt)) };
 });
 await page.keyboard.down('Space');
-await page.waitForTimeout(3500);
+await page.waitForTimeout(800);
+await page.evaluate(() => window.__AERALIS__.stepRoad(0.05, 40)); // 2 dtk game
 await page.keyboard.up('Space');
 const preAfter = await page.evaluate(() => {
   const A = window.__AERALIS__, nxt = A.ISLANDS[12];

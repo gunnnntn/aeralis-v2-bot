@@ -856,7 +856,11 @@ const WIND_N=260;
 const windGeo=new T.BufferGeometry();
 const windPos=new Float32Array(WIND_N*3),windVel=new Float32Array(WIND_N*3),windLife=new Float32Array(WIND_N);
 windGeo.setAttribute('position',new T.BufferAttribute(windPos,3));
-const windPts=new T.Points(windGeo,new T.PointsMaterial({color:0xe8f7ff,size:4.6,transparent:true,opacity:0.85,depthWrite:false}));
+const windTexC=document.createElement('canvas');windTexC.width=windTexC.height=64;
+{const wg=windTexC.getContext('2d');const gr=wg.createRadialGradient(32,32,2,32,32,32);
+ gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.5,'rgba(255,242,200,.55)');gr.addColorStop(1,'rgba(255,242,200,0)');
+ wg.fillStyle=gr;wg.fillRect(0,0,64,64)}
+const windPts=new T.Points(windGeo,new T.PointsMaterial({color:0xfff2c8,size:9,map:new T.CanvasTexture(windTexC),transparent:true,opacity:0.9,depthWrite:false}));
 windPts.frustumCulled=false;windPts.visible=false;scene.add(windPts);
 let windCursor=0,blowActive=false,blowTarget=null,mouseBlow=false,forceBlow=false;
 /* terapkan posisi/rotasi pulau ke grup + semua lampirannya (NPC/kristal/foto/collider) */
@@ -1011,7 +1015,7 @@ function updateRoad(dt,t){
   if(blowActive&&target){
     const mx=dragonState.pos.x+Math.sin(dragonState.yaw)*46;
     const my=dragonState.pos.y+14,mz=dragonState.pos.z+Math.cos(dragonState.yaw)*46;
-    const spawn=Math.min(WIND_N,Math.ceil(dt*300));
+    const spawn=Math.min(WIND_N,Math.ceil(dt*460));
     for(let i=0;i<spawn;i++){
       const k=windCursor;windCursor=(windCursor+1)%WIND_N;
       windPos[k*3]=mx+(Math.random()-0.5)*16;
@@ -1043,7 +1047,7 @@ const THERMALS=[[210,330],[-330,240],[430,-180],[-520,-420],[760,620],[-900,-700
 const thermalGroup=new T.Group();scene.add(thermalGroup);
 for(const[tx,tz]of THERMALS){
   const col=new T.Mesh(new T.CylinderGeometry(46,62,340,14,1,true),
-    new T.MeshBasicMaterial({color:0xbfeaff,transparent:true,opacity:0.1,side:T.DoubleSide,depthWrite:false}));
+    new T.MeshBasicMaterial({color:0xbfeaff,transparent:true,opacity:0.045,side:T.DoubleSide,depthWrite:false}));
   col.position.set(tx,150,tz);thermalGroup.add(col);
   for(let i=0;i<3;i++){
     const ring=mesh(GEO.torus,new T.MeshBasicMaterial({color:0xd8f4ff,transparent:true,opacity:0.5,depthWrite:false}),
@@ -1844,6 +1848,9 @@ function refreshObjective(){
     const focus=dragonState.mounted?dragonState.pos:player.pos;
     $('objDist').textContent='◆ '+target.label+' — '+
       Math.round(Math.hypot(focus.x-target.x,focus.z-target.z))+'m';
+  }else{
+    /* jangan tinggalkan teks jarak target lama sesudah jalan lengkap */
+    $('objDist').textContent='◆ Sky road complete — walk it end to end, island by island';
   }
 }
 /* dialog */
@@ -2070,12 +2077,20 @@ function drawBigMap(hover){
     g.fillStyle='#'+new T.Color(isl.ground).getHexString();g.fill();
     g.lineWidth=hover===isl?3.6:1.8;g.strokeStyle=hover===isl?'#ffe9b0':'rgba(232,184,92,.85)';g.stroke();
     g.beginPath();g.arc(x,y,3.4,0,7);g.fillStyle='#'+new T.Color(isl.accent).getHexString();g.fill();
-    if(isl.linked){g.fillStyle='#ffe9b0';g.font='700 13px Verdana';
-      g.textAlign='center';g.fillText('✓ LINKED',x,y+rad+13)}
-    g.fillStyle=hover===isl?'#ffe9b0':'#fff3d6';
-    g.font=(hover===isl?'700 ':'600 ')+'12px Verdana';g.textAlign='center';
-    g.shadowColor='rgba(10,20,40,.9)';g.shadowBlur=4;
-    g.fillText(isl.name,x,y-rad-5);g.shadowBlur=0;
+    /* label bergantian atas/bawah mengikuti urutan rantai: slot jalan rapat
+       (±70px di atlas) sehingga nama sebaris pasti bertumpuk tak terbaca.
+       Pil gelap di belakang teks agar tetap terbaca di atas garis jalan. */
+    const nameAbove=isl.chainIdx%2===0;
+    const label=(txt,ly,font,color)=>{
+      g.font=font;g.textAlign='center';
+      const tw=g.measureText(txt).width;
+      g.fillStyle='rgba(16,30,54,.78)';
+      g.beginPath();g.roundRect(x-tw/2-5,ly-11,tw+10,15,7);g.fill();
+      g.fillStyle=color;g.fillText(txt,x,ly)};
+    label(isl.name,nameAbove?y-rad-6:y+rad+17,
+      (hover===isl?'700 ':'600 ')+'11.5px Verdana',hover===isl?'#ffe9b0':'#fff3d6');
+    if(isl.linked)label('✓ LINKED',nameAbove?y+rad+16:y-rad-7,
+      '700 10.5px Verdana','#ffe9b0');
   }
   g.fillStyle='rgba(255,233,176,.95)';g.font='700 16px Georgia';g.textAlign='right';
   g.fillText('ISLANDS LINKED '+linkedCount()+'/27 · Crystals '+
@@ -2084,8 +2099,13 @@ function drawBigMap(hover){
   if(rtMap){const[x,y]=mapProject(rtMap.x,rtMap.z,w,h);
     g.beginPath();g.arc(x,y,13+Math.sin(performance.now()*0.006)*3.4,0,7);
     g.strokeStyle='#ffe2a0';g.lineWidth=3.4;g.stroke();
-    g.fillStyle='#ffe9b0';g.font='700 13px Verdana';g.textAlign='center';
-    g.fillText('BLOW THIS ISLAND',x,y-24)}
+    /* sisi berlawanan dari label nama pulau target agar tidak bertumpuk */
+    const blowY=rtMap.chainIdx%2===0?y+34:y-30;
+    g.font='700 12px Verdana';g.textAlign='center';
+    const btw=g.measureText('BLOW THIS ISLAND').width;
+    g.fillStyle='rgba(90,58,8,.88)';
+    g.beginPath();g.roundRect(x-btw/2-6,blowY-12,btw+12,17,8);g.fill();
+    g.fillStyle='#ffe9b0';g.fillText('BLOW THIS ISLAND',x,blowY)}
   else if(target){const[x,y]=mapProject(target.x,target.z,w,h);
     g.beginPath();g.arc(x,y,11+Math.sin(performance.now()*0.006)*3,0,7);
     g.strokeStyle='#ffe2a0';g.lineWidth=3;g.stroke()}
@@ -2622,19 +2642,31 @@ if(shot){
     /* MEKANIK: Mushroom tersambung+jembatan, Ruins mid-shift ditiup naga dominan */
     stageProgress(0,3,0,[0,1],330);stageRoad(2,0.52);
     const rt=roadTarget();
-    dragonState.mounted=true;dragonState.perched=false;dragonState.speed=180;dragonState.flap=1.2;
+    dragonState.mounted=true;dragonState.perched=false;dragonState.speed=95;dragonState.flap=1.2;
     dragon.userData.parts.legs.forEach(l=>l.rotation.x=0.85);
-    dragonState.pos.set(rt.x+760,215,rt.z+560);
+    /* Rantai hub(0,0)->Mushroom(-690,-496)->Ruins mid-shift(-1682,-984) berjalan
+       diagonal ke barat-laut. Naga di tengah rantai meniup Ruins ke ring emas;
+       kamera dari selatan melihat profil naga dominan, Ruins+ring di kiri,
+       Mushroom+jembatan permanen ke hub di kanan — jalan terlihat, bukan dashboard. */
+    if(shot==='road')dragonState.pos.set(-1050,230,-350);
+    else dragonState.pos.set(-1240,215,-700);
     dragonState.yaw=Math.atan2(rt.x-dragonState.pos.x,rt.z-dragonState.pos.z);
+    player.pos.copy(dragonState.pos);
     forceBlow=true;
-    player.camYaw=dragonState.yaw+Math.PI-(shot==='road'?0.62:0.34);
-    player.camPitch=shot==='road'?0.13:0.1;
-    player.camDist=shot==='road'?330:255;
+    /* road: kamera selatan — naga dominan tengah, Ruins+ring emas kiri,
+       Mushroom kanan bawah, rute putus-putus ke slot terlihat.
+       (Kamera utara dicoba: pulau pengisi foreground menutup jembatan.) */
+    player.camYaw=shot==='road'?0.15:-0.05;
+    player.camPitch=shot==='road'?0.16:0.14;
+    player.camDist=shot==='road'?360:320;
     state.time=0.715;state.weather='clear';
     setTimeout(()=>banner('BLOWING ANCIENT RUINS INTO THE ROAD',
-      'ISLANDS LINKED 2/27 · hold Space — the island shifts into the gold ring',60000),350);
+      'ISLANDS LINKED 2/27 · hold Space — the island shifts into the gold ring',600000),350);
   }else if(shot==='maproad'){
     stageProgress(1,7,2,[0,1,5,12,22,26,16,20],1240);stageRoad(9,0.35);
+    /* latar langit kosong agar render SwiftShader ringan di belakang atlas */
+    player.pos.set(0,720,6200);player.camPitch=0.9;player.camDist=60;
+    dragonState.pos.set(90,720,6260);
     state.time=0.715;toggleMap();
   }else if(shot==='finale-road'){
     stageProgress(4,19,6,ROAD_ORDER.slice(),4200);stageRoad(27,0);
@@ -2642,12 +2674,16 @@ if(shot){
     festivalLanterns.forEach(m=>m.emissiveIntensity=1.8);
     dragonState.mounted=true;dragonState.perched=false;dragonState.speed=265;dragonState.flap=0.9;
     dragon.userData.parts.legs.forEach(l=>l.rotation.x=0.85);
-    dragonState.pos.set(2350,760,2450);
-    dragonState.yaw=Math.atan2(-2350,-2450);
-    player.camYaw=dragonState.yaw+Math.PI-0.5;player.camPitch=0.34;player.camDist=1500;
+    /* finale di atas ruas jalan timur (Karst->Observatory->Mine->Port):
+       jembatan-jembatan terbaca dekat, bukan seluruh peta kecil-kecil
+       (juga 855 draw call dari jauh membuat capture headless timeout) */
+    dragonState.pos.set(900,520,760);
+    player.pos.copy(dragonState.pos);
+    dragonState.yaw=Math.atan2(503-900,1843-760);
+    player.camYaw=0.12;player.camPitch=0.36;player.camDist=760;
     state.time=0.72;state.weather='clear';
     setTimeout(()=>{banner('THE SKY ROAD IS COMPLETE — 27/27 ISLANDS LINKED',
-      'Every island blown into one road of bridges · Score 4200',60000);
+      'Every island blown into one road of bridges · Score 4200',600000);
       launchFireworks();setInterval(launchFireworks,2100)},500);
   }else if(shot==='cover'||shot==='spawn'){
     /* the real first frame after PLAY, golden hour */
@@ -2744,6 +2780,11 @@ window.__AERALIS__={
   setTime:v=>{state.time=v},setWeather:v=>{state.weather=v},
   mount:()=>{if(!dragonState.mounted)toggleMount()},
   stageRoad,roadTarget,linkedCount,shiftLeft,
+  /* QA deterministik: majukan simulasi jalan dt tetap n langkah. Perlu karena
+     SwiftShader headless bisa <1fps di VM terbebani dan dt clamp 0,1 membuat
+     game slow-motion; input Space asli tetap yang mengaktifkan tiupnya. */
+  stepRoad:(dt,n)=>{for(let i=0;i<(n||1);i++){elapsed+=dt;updateRoad(dt,elapsed)}},
+  renderOnce:()=>renderer.render(scene,camera),
   setForceBlow:v=>{forceBlow=!!v},
   roadState:()=>{const rt=roadTarget();return{linked:linkedCount(),
     next:rt?rt.name:null,nextId:rt?rt.id:null,
