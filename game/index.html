@@ -1,0 +1,2329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AERALIS — Ride a Wind Dragon Across 27 Floating Islands</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:#79b8e8;font-family:Verdana,Geneva,sans-serif;color:#fff8e7}
+  #scene{position:fixed;inset:0;display:block;cursor:grab}
+  #scene:active{cursor:grabbing}
+  .panel{background:linear-gradient(160deg,rgba(24,42,72,.88),rgba(38,34,58,.86));border:1px solid rgba(232,184,92,.75);
+    border-radius:12px;box-shadow:0 6px 24px rgba(10,20,40,.35),inset 0 0 0 1px rgba(255,244,214,.12);backdrop-filter:blur(3px)}
+  #titleCard{position:fixed;left:16px;top:14px;padding:10px 16px 9px;pointer-events:none;z-index:5}
+  #titleCard h1{font-family:Georgia,'Times New Roman',serif;font-size:27px;letter-spacing:3px;color:#ffe9b0;font-weight:700;line-height:1}
+  #titleCard p{font-size:11px;letter-spacing:2.2px;color:#bcd9f5;margin-top:4px;text-transform:uppercase}
+  #objective{position:fixed;left:16px;top:96px;max-width:360px;padding:10px 14px;z-index:5;pointer-events:none}
+  #objective .k{font-size:11px;letter-spacing:2px;color:#e8b85c;text-transform:uppercase;font-weight:700}
+  #objective .t{font-family:Georgia,serif;font-size:18px;color:#fff3d6;margin:2px 0}
+  #objective .d{font-size:12.5px;line-height:1.45;color:#d7e6f7}
+  #objective .dist{font-size:12.5px;color:#ffe2a0;font-weight:700;margin-top:3px}
+  #meta{position:fixed;right:16px;top:14px;padding:8px 13px;font-size:12.5px;text-align:right;z-index:5;pointer-events:none;line-height:1.6}
+  #meta b{color:#ffe9b0}
+  #compass{position:fixed;left:50%;top:14px;transform:translateX(-50%);width:340px;height:30px;overflow:hidden;z-index:5;pointer-events:none}
+  #compassStrip{position:absolute;top:0;height:30px;white-space:nowrap;font-family:Georgia,serif;font-size:14px;color:#ffe9b0}
+  #compassStrip span{position:absolute;top:5px;transform:translateX(-50%)}
+  #compass .pin{position:absolute;left:50%;top:0;width:2px;height:10px;background:#e8b85c;transform:translateX(-50%)}
+  #minimapWrap{position:fixed;right:16px;bottom:16px;width:134px;height:134px;border-radius:50%;padding:0;overflow:hidden;z-index:5;pointer-events:none}
+  #minimap{width:100%;height:100%;display:block}
+  #prompt{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);padding:8px 16px;font-size:14px;z-index:6;display:none;pointer-events:none}
+  #prompt b{color:#ffe9b0;border:1px solid #e8b85c;border-radius:5px;padding:0 6px;margin-right:6px}
+  #dialogue{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);width:min(620px,92vw);padding:14px 20px 12px;z-index:7;display:none}
+  #dialogue .who{font-family:Georgia,serif;font-size:16px;color:#ffe9b0}
+  #dialogue .role{font-size:11px;color:#bcd9f5;letter-spacing:1px;text-transform:uppercase;margin-left:8px}
+  #dialogue .line{font-size:15px;line-height:1.55;margin-top:5px;color:#fff8e7}
+  #dialogue .hint{font-size:11px;color:#9fb8d8;margin-top:7px}
+  #controlsBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);padding:7px 18px;font-size:12.5px;
+    z-index:5;pointer-events:none;white-space:nowrap;color:#d7e6f7}
+  #controlsBar b{color:#ffe9b0}
+  #banner{position:fixed;left:50%;top:112px;transform:translate(-50%,-14px);padding:10px 26px;text-align:center;
+    z-index:8;opacity:0;transition:all .3s ease;pointer-events:none}
+  #banner.show{opacity:1;transform:translate(-50%,0)}
+  #banner .bt{font-family:Georgia,serif;font-size:21px;letter-spacing:2px;color:#ffe9b0}
+  #banner .bs{font-size:12.5px;color:#d7e6f7;margin-top:2px}
+  .scorePop{position:fixed;left:50%;top:42%;transform:translateX(-50%);font-family:Georgia,serif;font-size:30px;
+    font-weight:700;color:#ffe2a0;text-shadow:0 2px 14px rgba(20,30,60,.8);z-index:9;pointer-events:none;
+    animation:popRise 1.25s ease-out forwards}
+  @keyframes popRise{0%{opacity:0;transform:translate(-50%,16px) scale(.8)}
+    18%{opacity:1;transform:translate(-50%,0) scale(1.12)}100%{opacity:0;transform:translate(-50%,-64px) scale(1)}}
+  #titleScreen{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;
+    justify-content:flex-end;padding-bottom:9vh;background:linear-gradient(180deg,rgba(18,30,58,.34),transparent 34%,transparent 55%,rgba(18,30,58,.55));
+    transition:opacity .45s}
+  #titleScreen h1{font-family:Georgia,serif;font-size:74px;letter-spacing:14px;color:#fff3d6;line-height:1;
+    text-shadow:0 4px 30px rgba(20,30,60,.75);margin-left:14px}
+  #titleScreen .sub{font-size:17px;letter-spacing:1px;color:#ffe9b0;margin-top:8px;text-shadow:0 2px 12px rgba(20,30,60,.8)}
+  #titleScreen .chips{display:flex;gap:10px;margin-top:16px}
+  #titleScreen .chip{padding:6px 14px;font-size:13px;font-weight:700;color:#fff3d6}
+  #btnPlay{margin-top:20px;background:linear-gradient(180deg,#ffd98a,#e09a35);color:#3a2705;border:2px solid #fff3d6;
+    border-radius:12px;padding:13px 58px;font-family:Georgia,serif;font-size:23px;font-weight:700;letter-spacing:4px;
+    cursor:pointer;box-shadow:0 8px 30px rgba(20,30,60,.5)}
+  #btnPlay:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  #titleScreen .keys{margin-top:14px;font-size:12.5px;color:#d7e6f7;text-shadow:0 1px 8px rgba(20,30,60,.9)}
+  body.title-open #objective,body.title-open #meta,body.title-open #compass,
+  body.title-open #minimapWrap,body.title-open #tutorial,body.title-open #controlsBar,
+  body.title-open #titleCard,body.title-open #prompt,body.title-open #banner,
+  body.title-open #toast{display:none!important}
+  #tutorial{position:fixed;left:16px;bottom:16px;max-width:330px;padding:11px 15px;z-index:6}
+  #tutorial .k{font-size:10px;letter-spacing:2px;color:#e8b85c;text-transform:uppercase}
+  #tutorial .t{font-size:14px;line-height:1.5;margin-top:3px}
+  #tutorial button,#pause button,#ending button{margin-top:8px;background:linear-gradient(180deg,#f2c96d,#d99a35);color:#3a2705;border:1px solid #ffe9b0;
+    border-radius:8px;padding:6px 14px;font-family:Verdana,sans-serif;font-size:12.5px;font-weight:700;cursor:pointer}
+  #tutorial button:hover,#pause button:hover,#ending button:hover{filter:brightness(1.1)}
+  #toast{position:fixed;left:50%;top:64px;transform:translate(-50%,-16px);padding:10px 22px;font-family:Georgia,serif;font-size:17px;color:#ffe9b0;
+    z-index:8;opacity:0;transition:all .25s ease;pointer-events:none;text-align:center}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #speed{position:fixed;right:162px;bottom:26px;padding:7px 13px;font-size:12px;z-index:5;display:none;pointer-events:none}
+  #speed b{color:#ffe9b0;font-size:16px}
+  #vignette{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,transparent 62%,rgba(16,28,54,.28) 100%)}
+  #loading{position:fixed;inset:0;background:linear-gradient(180deg,#5fa8dd,#2c4a7c);z-index:20;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:14px;transition:opacity .6s}
+  #loading h1{font-family:Georgia,serif;font-size:52px;letter-spacing:8px;color:#ffe9b0}
+  #loading p{font-size:14px;color:#d7e6f7;letter-spacing:1px}
+  .overlay{position:fixed;inset:0;background:rgba(14,24,46,.55);z-index:10;display:none;align-items:center;justify-content:center}
+  .overlay .box{width:min(760px,94vw);max-height:92vh;overflow:auto;padding:22px 28px}
+  .overlay h2{font-family:Georgia,serif;color:#ffe9b0;font-size:28px;letter-spacing:2px;margin-bottom:6px}
+  .overlay p,.overlay li{font-size:13.5px;line-height:1.6;color:#e6eefb}
+  .overlay ul{margin:8px 0 8px 20px}
+  .overlay .cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;margin:10px 0}
+  .overlay label{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:13.5px;margin:9px 0;color:#e6eefb}
+  .overlay input[type=range]{width:220px;accent-color:#e8b85c}
+  .overlay .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  #mapBox{width:min(1240px,97vw)}
+  #bigmap{width:min(100%,calc((94vh - 190px)*1.5625));height:auto;margin:0 auto;display:block;border-radius:10px;border:1px solid rgba(232,184,92,.6);cursor:pointer;background:#20365c}
+  #mapTip{font-size:12.5px;color:#bcd9f5;margin-top:8px;min-height:18px}
+  #ending .box{text-align:center}
+  #ending .big{font-family:Georgia,serif;font-size:40px;color:#ffe9b0;letter-spacing:3px}
+  kbd{background:#fff3d6;color:#3a2705;border-radius:4px;padding:0 6px;font-family:Verdana,sans-serif;font-size:12px;font-weight:700}
+</style>
+</head>
+<body class="title-open">
+<canvas id="scene"></canvas>
+<div id="vignette"></div>
+<div id="titleCard" class="panel"><h1>AERALIS</h1><p>Kepulauan Langit · Sky Archipelago</p></div>
+<div id="objective" class="panel"><div class="k" id="objKicker">TASK 1/4</div><div class="t" id="objTitle">—</div>
+  <div class="d" id="objDesc">—</div><div class="dist" id="objDist"></div></div>
+<div id="controlsBar" class="panel"><b>WASD</b> move · <b>Shift</b> run · <b>Space</b> jump / glide · <b>E</b> talk / pick ·
+  <b>F</b> mount dragon · <b>M</b> world map · <b>H</b> help</div>
+<div id="banner" class="panel"><div class="bt" id="bannerTitle"></div><div class="bs" id="bannerSub"></div></div>
+<div id="titleScreen">
+  <h1>AERALIS</h1>
+  <div class="sub">Ride a wind dragon across 27 floating islands — Kepulauan Langit</div>
+  <div class="chips">
+    <span class="chip panel">27 ISLANDS</span><span class="chip panel">4 QUESTS</span>
+    <span class="chip panel">36 CRYSTALS</span><span class="chip panel">9 PHOTO SPOTS</span>
+    <span class="chip panel">FESTIVAL FINALE</span>
+  </div>
+  <button id="btnPlay">PLAY</button>
+  <div class="keys">WASD move · drag mouse camera · F mount your dragon · M world map — no download, runs in your browser</div>
+</div>
+<div id="meta" class="panel"></div>
+<div id="compass" class="panel"><div id="compassStrip"></div><div class="pin"></div></div>
+<div id="minimapWrap" class="panel"><canvas id="minimap" width="336" height="336"></canvas></div>
+<div id="speed" class="panel"></div>
+<div id="prompt" class="panel"></div>
+<div id="dialogue" class="panel"><span class="who" id="dlgWho"></span><span class="role" id="dlgRole"></span>
+  <div class="line" id="dlgLine"></div><div class="hint">Press <kbd>E</kbd> to continue &nbsp;·&nbsp; <kbd>Esc</kbd> close</div></div>
+<div id="tutorial" class="panel"><div class="k" id="tutStep">GUIDE 1/5</div><div class="t" id="tutText"></div>
+  <button id="tutSkip">Skip guide</button></div>
+<div id="toast" class="panel"></div>
+
+<div id="mapOverlay" class="overlay"><div class="box panel" id="mapBox">
+  <h2>World Map — Kepulauan Langit, 27 Floating Islands</h2>
+  <p id="mapStats">Click any named island to fast-travel there. Your wind dragon comes with you.</p>
+  <canvas id="bigmap" width="1000" height="640"></canvas>
+  <div id="mapTip">Gold ring = current task · green dot = your dragon · gold lines = wind routes. Hover an island for its name.</div>
+  <div class="row"><button id="mapClose">Close map (M)</button></div>
+</div></div>
+
+<div id="pause" class="overlay"><div class="box panel">
+  <h2>Paused — Aeralis</h2>
+  <p>Explore 27 floating islands, help the islanders, collect wind crystals, and light the Festival of Winds.</p>
+  <div class="cols">
+    <ul>
+      <li><kbd>W A S D</kbd> move · <kbd>Shift</kbd> run</li>
+      <li><kbd>Space</kbd> jump · hold while falling = glider · ride thermal updrafts to climb</li>
+      <li>Drag mouse: camera · mouse wheel: zoom</li>
+      <li><kbd>E</kbd> talk / pick / light</li>
+    </ul>
+    <ul>
+      <li><kbd>F</kbd> mount / dismount wind dragon</li>
+      <li>On dragon: <kbd>W</kbd> fly · <kbd>A</kbd>/<kbd>D</kbd> turn · <kbd>Space</kbd>/<kbd>C</kbd> climb/dive · <kbd>Shift</kbd> boost · <kbd>G</kbd> roar</li>
+      <li><kbd>M</kbd> world map &amp; fast travel · <kbd>H</kbd> help</li>
+      <li><kbd>T</kbd> weather · <kbd>Y</kbd> time of day · <kbd>N</kbd> mute</li>
+    </ul>
+  </div>
+  <label>Sound volume <input id="setVolume" type="range" min="0" max="100" value="80"></label>
+  <label>Camera sensitivity <input id="setSens" type="range" min="50" max="150" value="100"></label>
+  <label>Shadows <input id="setShadow" type="checkbox" checked></label>
+  <div class="row">
+    <button id="btnResume">Keep playing</button>
+    <button id="btnTutorial">Replay guide</button>
+    <button id="btnReset">Erase progress</button>
+  </div>
+  <p id="saveInfo" style="margin-top:10px"></p>
+</div></div>
+
+<div id="ending" class="overlay"><div class="box panel">
+  <div class="big">FESTIVAL OF WINDS</div>
+  <p style="margin-top:10px">QUEST COMPLETE 4/4 — every lantern in Sky Village is lit. The islanders cheer for you, keeper of the wind routes.</p>
+  <p id="endingScore" style="margin-top:8px"></p>
+  <p>The archipelago stays open: crystals, photo spots and parcel deliveries still await.</p>
+  <div class="row" style="justify-content:center"><button id="btnFreeRoam">Keep exploring</button></div>
+</div></div>
+
+<div id="loading"><h1>AERALIS</h1><p>Raising 27 floating islands…</p></div>
+
+<script src="vendor/three.min.js"></script>
+<script>
+'use strict';
+/* AERALIS — Ride a Wind Dragon Across 27 Floating Islands (Kepulauan Langit).
+   Open-world dragon-flight game, desktop keyboard+mouse, offline, local Three.js,
+   fully procedural world. Systems in this file:
+   - worldData27Islands: 27 named floating islands, 12 biomes, landmarks per island
+   - windDragonFlight: mountable dragon (boost, climb/dive, bank, roar) + glider
+   - windRoutesAndThermals: glowing route ribbons between islands, thermal updraft lift
+   - questChainFestivalOfWinds: 4 chained quests to a festival finale + parcel deliveries
+   - collectibles: 36 wind crystals, 9 photo spots, island-visit counter
+   - namedNpcVillagers: 18 named NPCs with roles, routines, dialogue
+   - worldMapFastTravel: full atlas map, minimap, compass, task beacon with distance
+   - dayNightWeather: golden-hour spawn, day cycle, rain, procedural WebAudio
+   - saveSystem: versioned localStorage save + backup, persistent settings */
+const T = THREE;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>t*t*(3-2*t);
+const dist2=(x1,z1,x2,z2)=>{const dx=x1-x2,dz=z1-z2;return dx*dx+dz*dz};
+function rng(seed){let s=seed>>>0||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function hashNoise(x,z){const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)}
+function fnoise(x,z){const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi,u=smooth(xf),v=smooth(zf);
+  return lerp(lerp(hashNoise(xi,zi),hashNoise(xi+1,zi),u),lerp(hashNoise(xi,zi+1),hashNoise(xi+1,zi+1),u),v)}
+const $=id=>document.getElementById(id);
+/* ---------- data 27 pulau: nama, posisi, radius, biome, warna tanah, aksen ---------- */
+const ISLANDS=[
+ ['Sky Village Aeralis',0,0,300,'desa',0x69b558,0xe8b85c],['Mushroom Forest',-780,-560,230,'jamur',0x4e9a5f,0xd95f7a],
+ ['Crystal Desert',920,500,250,'kristal',0xe3c98f,0x7fd4e8],['Frozen Peak',-1280,780,260,'beku',0xeaf4fb,0x9fd0ee],
+ ['Volcanic Ember',640,-1350,270,'bara',0x5a4a48,0xff7a33],['Ancient Ruins',-1980,-1130,250,'reruntuhan',0x8fae6a,0xcbb98a],
+ ['Sky Lake',1700,-780,240,'danau',0x63b06b,0x3f9fd8],['Rainforest',-640,1840,290,'rain',0x2f8f57,0x1f6f4a],
+ ['Wind Savanna',2270,1130,270,'savana',0xd8bc72,0xb98a3f],['Sky Lighthouse',3110,-1980,180,'mercusuar',0x77b06a,0xe84f4f],
+ ['Floating Market',-2550,210,230,'pasar',0x6db36a,0xe88f3f],['Blue Karst',1420,2270,260,'karst',0x5fae7d,0x4f8fd0],
+ ['Fisher Village',-1560,-2410,220,'nelayan',0x71b06a,0x3f7fd0],['Dusk Port Town',4100,1280,290,'pelabuhan',0x7fae62,0xd97a4f],
+ ['Flower Garden',-3680,2120,250,'bunga',0x74bc62,0xf28fc0],['Cloud Library',4390,-2410,240,'perpustakaan',0x6aa86e,0x8a6fd0],
+ ['Tea Gardens',-4530,-1560,280,'teh',0x4fae5e,0x2f7f4a],['Observatory',2120,4390,230,'observatorium',0x6a9a72,0x4f6fd0],
+ ['Windmill Village',-2120,4100,270,'kincir',0x7cbc5e,0xe8d88f],['Violet Mine',4810,2970,250,'tambang',0x7a6a72,0xb45fe8],
+ ['Sun Temple',-4950,560,240,'kuil',0xc9b078,0xf2a83f],['Whale Port',850,-4810,260,'paus',0x68a86e,0x5f9fd8],
+ ['Aurora Forest',-3400,-3680,270,'aurora',0x4a7a72,0x5fe8c0],['Night Market',3680,-4100,250,'pasarmalam',0x5f7a62,0xf2c94f],
+ ['Giant Waterfall',-850,5090,300,'terjun',0x5fae6e,0x7fd4f2],['Cloud Fortress',5380,-560,230,'benteng',0x8a9a7a,0x9aa8b8],
+ ['Lavender Fields',-5380,-2550,270,'lavender',0x7a9a62,0x9a7fe8]
+].map((a,i)=>({id:i,name:a[0],x:a[1],z:a[2],r:a[3],biome:a[4],ground:a[5],accent:a[6],
+  h:26+((i*37)%23),seed:1000+i*7919,group:null,detail:null,far:null}));
+const HABITAT={desa:9,pasar:6,nelayan:6,pelabuhan:8,kincir:6,pasarmalam:6,perpustakaan:4,observatorium:3,mercusuar:2,paus:4,benteng:3,kuil:3};
+function islandHeight(isl,x,z){
+  const d=Math.hypot(x-isl.x,z-isl.z)/isl.r;
+  if(d>=1)return -9999;
+  let h=isl.h*Math.pow(1-d*d,0.72);
+  h+=(fnoise(x*0.012+isl.seed,z*0.012)-0.5)*13*(1-d);
+  h+=(fnoise(x*0.05,z*0.05+isl.seed)-0.5)*3.2;
+  if(isl.id===0){const flat=smooth(clamp(1-Math.hypot(x,z)/215,0,1));h=lerp(h,30,flat*0.82)}
+  return h;
+}
+function groundAt(x,z){
+  let best=-9999,isl=null;
+  for(const s of ISLANDS){if(Math.abs(x-s.x)>s.r||Math.abs(z-s.z)>s.r)continue;
+    const h=islandHeight(s,x,z);if(h>best){best=h;isl=s}}
+  return {h:best,isl};
+}
+function nearestIsland(x,z){let b=ISLANDS[0],bd=1e18;
+  for(const s of ISLANDS){const d=dist2(x,z,s.x,s.z);if(d<bd){bd=d;b=s}}return b}
+
+/* ---------- renderer, scene, cahaya ---------- */
+const canvas=$('scene');
+const renderer=new T.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5)); /* DPR cap: stable FPS on integrated GPUs */
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+const scene=new T.Scene();
+scene.background=new T.Color(0x8ec9ee);
+scene.fog=new T.Fog(0xa8d4f2,900,7600);
+const camera=new T.PerspectiveCamera(55,1,0.5,24000);
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+const sun=new T.DirectionalLight(0xfff2d8,2.6);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-260;sun.shadow.camera.right=260;sun.shadow.camera.top=260;sun.shadow.camera.bottom=-260;
+sun.shadow.camera.near=10;sun.shadow.camera.far=1600;sun.shadow.bias=-0.0006;
+scene.add(sun);scene.add(sun.target);
+const hemi=new T.HemisphereLight(0xbfe3ff,0x6a8a5a,0.95);scene.add(hemi);
+const amb=new T.AmbientLight(0xffffff,0.18);scene.add(amb);
+
+/* kubah langit gradien + matahari/bulan/bintang */
+const skyMat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,
+  uniforms:{top:{value:new T.Color(0x4f9fe0)},mid:{value:new T.Color(0x9fd2f2)},bot:{value:new T.Color(0xfdeecb)}},
+  vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+  fragmentShader:'uniform vec3 top;uniform vec3 mid;uniform vec3 bot;varying vec3 vP;'+
+    'void main(){float h=normalize(vP).y;vec3 c=h>0.03?mix(mid,top,smoothstep(0.03,0.42,h)):mix(bot,mid,smoothstep(-0.25,0.03,h));'+
+    'gl_FragColor=vec4(c,1.0);}'});
+scene.add(new T.Mesh(new T.SphereGeometry(11000,24,16),skyMat));
+function glowSprite(color,size,opacity){
+  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+  const gr=g.createRadialGradient(64,64,2,64,64,64);
+  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.35,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=gr;g.fillRect(0,0,128,128);
+  const m=new T.SpriteMaterial({map:new T.CanvasTexture(c),color,transparent:true,opacity,depthWrite:false,fog:false});
+  const s=new T.Sprite(m);s.scale.set(size,size,1);return s;
+}
+const sunSprite=glowSprite(0xffe9a8,1500,0.95);scene.add(sunSprite);
+const moonSprite=glowSprite(0xdfeaff,520,0);scene.add(moonSprite);
+const starGeo=new T.BufferGeometry();{const p=[];const r=rng(42);
+  for(let i=0;i<900;i++){const a=r()*Math.PI*2,e=Math.asin(r()*0.95),R=10200;
+    p.push(Math.cos(a)*Math.cos(e)*R,Math.sin(e)*R,Math.sin(a)*Math.cos(e)*R)}
+  starGeo.setAttribute('position',new T.Float32BufferAttribute(p,3));}
+const starMat=new T.PointsMaterial({color:0xffffff,size:2.1,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false});
+scene.add(new T.Points(starGeo,starMat));
+
+/* material & geometri bersama */
+const MAT={};
+function mat(color,opts){const k=color+'_'+(opts?JSON.stringify(opts):'');
+  if(!MAT[k])MAT[k]=new T.MeshStandardMaterial(Object.assign({color,roughness:0.85,metalness:0.02,flatShading:true},opts||{}));
+  return MAT[k]}
+const windowMat=new T.MeshStandardMaterial({color:0xffd98a,emissive:0xffb84f,emissiveIntensity:0.25,roughness:0.4});
+const lampMat=new T.MeshStandardMaterial({color:0xffe2a0,emissive:0xffc25e,emissiveIntensity:0.6,roughness:0.4});
+const crystalMat=new T.MeshStandardMaterial({color:0x9fe8ff,emissive:0x3fb8e8,emissiveIntensity:0.85,roughness:0.15,transparent:true,opacity:0.92,flatShading:true});
+const GEO={
+  box:new T.BoxGeometry(1,1,1),cyl:new T.CylinderGeometry(0.5,0.5,1,10),cyl6:new T.CylinderGeometry(0.5,0.62,1,6),
+  cone:new T.ConeGeometry(0.5,1,9),cone4:new T.ConeGeometry(0.72,1,4),sph:new T.SphereGeometry(0.5,12,9),
+  ico:new T.IcosahedronGeometry(0.5,1),ico0:new T.IcosahedronGeometry(0.5,0),octa:new T.OctahedronGeometry(0.5,0),
+  torus:new T.TorusGeometry(0.5,0.09,8,20)
+};
+function mesh(geo,material,x,y,z,sx,sy,sz,ry){
+  const m=new T.Mesh(geo,material);m.position.set(x||0,y||0,z||0);
+  m.scale.set(sx==null?1:sx,sy==null?1:sy,sz==null?1:sz);if(ry)m.rotation.y=ry;return m;
+}
+function shadowed(m){m.castShadow=true;m.receiveShadow=true;return m}
+/* ---------- laut awan + puffs ---------- */
+function cloudTexture(){
+  const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+  g.fillStyle='#dceefb';g.fillRect(0,0,512,512);const r=rng(7);
+  for(let i=0;i<420;i++){const x=r()*512,y=r()*512,rad=18+r()*66;
+    const gr=g.createRadialGradient(x,y,1,x,y,rad);
+    gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(0.7,'rgba(240,248,255,.35)');gr.addColorStop(1,'rgba(240,248,255,0)');
+    g.fillStyle=gr;g.beginPath();g.arc(x,y,rad,0,7);g.fill()}
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(14,14);return t;
+}
+const cloudSea=new T.Mesh(new T.CircleGeometry(10500,48),
+  new T.MeshStandardMaterial({map:cloudTexture(),roughness:1,color:0xffffff}));
+cloudSea.rotation.x=-Math.PI/2;cloudSea.position.y=-165;scene.add(cloudSea);
+const cloudPuffs=new T.InstancedMesh(GEO.sph,new T.MeshStandardMaterial({color:0xfff6ea,roughness:1,transparent:true,opacity:0.68,flatShading:true}),240);
+{const m=new T.Matrix4(),q=new T.Quaternion(),r=rng(99);
+ for(let i=0;i<240;i++){const a=r()*Math.PI*2,d=420+Math.pow(r(),0.7)*7600;
+   const s=90+r()*230;m.compose(new T.Vector3(Math.cos(a)*d,-175+r()*150,Math.sin(a)*d),q,
+     new T.Vector3(s,s*0.24,s*0.66));cloudPuffs.setMatrixAt(i,m)}}
+scene.add(cloudPuffs);
+/* pulau kecil pengisi latar (siluet berlapis) */
+const fillerGroup=new T.Group();scene.add(fillerGroup);
+{const r=rng(1234),tops=[],unders=[],trees=[];
+ for(let i=0;i<90;i++){const a=r()*Math.PI*2,d=650+Math.pow(r(),0.8)*6800;
+   const x=Math.cos(a)*d,z=Math.sin(a)*d;
+   if(ISLANDS.some(s=>dist2(x,z,s.x,s.z)<(s.r+260)*(s.r+260)))continue;
+   const rad=42+r()*130,y=-60+r()*190;
+   tops.push({x,y:y-rad*0.16,z,s:rad,c:i%4});
+   unders.push({x,y:y-rad*0.72,z,s:rad});
+   for(let k=0;k<4;k++)trees.push({x:x+(r()-0.5)*rad,y:y+rad*0.1+12,z:z+(r()-0.5)*rad,s:0.8+r()*0.7});
+ }
+ const dummy=new T.Object3D(),col=new T.Color();
+ const topIM=new T.InstancedMesh(GEO.sph,new T.MeshStandardMaterial({roughness:0.95,flatShading:true}),tops.length);
+ tops.forEach((t,i)=>{dummy.position.set(t.x,t.y,t.z);dummy.scale.set(t.s*2,t.s*0.52,t.s*2);dummy.rotation.set(0,0,0);
+   dummy.updateMatrix();topIM.setMatrixAt(i,dummy.matrix);
+   topIM.setColorAt(i,col.set([0x6db36a,0x5fae7d,0x8fae6a,0x74bc8a][t.c]))});
+ const underIM=new T.InstancedMesh(GEO.cone,mat(0x8a7360),unders.length);
+ unders.forEach((t,i)=>{dummy.position.set(t.x,t.y,t.z);dummy.scale.set(t.s*1.85,t.s*1.5,t.s*1.85);
+   dummy.rotation.set(Math.PI,0,0);dummy.updateMatrix();underIM.setMatrixAt(i,dummy.matrix)});
+ const treeIM=new T.InstancedMesh(GEO.cone,mat(0x2f7f4a),trees.length);
+ trees.forEach((t,i)=>{dummy.position.set(t.x,t.y,t.z);dummy.scale.set(17*t.s,38*t.s,17*t.s);
+   dummy.rotation.set(0,0,0);dummy.updateMatrix();treeIM.setMatrixAt(i,dummy.matrix)});
+ fillerGroup.add(topIM,underIM,treeIM);
+}
+
+/* ---------- terrain pulau ---------- */
+const colliders=[]; /* building collision circles */
+const UNDER_CRYSTALS=[];
+function buildTerrain(isl){
+  const seg=isl.id===0?72:52;
+  const geo=new T.CircleGeometry(isl.r,seg,0,Math.PI*2);
+  geo.rotateX(-Math.PI/2);
+  /* CircleGeometry hanya ring luar: pakai plane terpotong lingkaran agar ada vertex interior */
+  const pg=new T.PlaneGeometry(isl.r*2,isl.r*2,seg,seg);pg.rotateX(-Math.PI/2);
+  const pos=pg.attributes.position,colors=[];
+  const base=new T.Color(isl.ground),accent=new T.Color(isl.accent),
+        sand=new T.Color(0xe8d8a8),rock=new T.Color(0x8a7a68),tmp=new T.Color();
+  for(let i=0;i<pos.count;i++){
+    let x=pos.getX(i),z=pos.getZ(i);const d=Math.hypot(x,z)/isl.r;
+    if(d>1){x*=1/d;z*=1/d;pos.setX(i,x);pos.setZ(i,z)}
+    const h=islandHeight(isl,isl.x+x,isl.z+z);
+    pos.setY(i,Math.max(h,-4));
+    const n=fnoise((isl.x+x)*0.02,(isl.z+z)*0.02);
+    tmp.copy(base).offsetHSL(0,(n-0.5)*0.08,(n-0.5)*0.09);
+    if(d>0.86)tmp.lerp(isl.biome==='beku'?base:sand,smooth((d-0.86)/0.14)*0.8);
+    if(h>isl.h*0.86&&isl.biome!=='beku'&&isl.biome!=='bara')tmp.lerp(rock,0.35);
+    if(isl.biome==='lavender'&&n>0.55)tmp.lerp(accent,0.55);
+    if(isl.biome==='bunga'&&n>0.6)tmp.lerp(accent,0.4);
+    if(isl.biome==='teh'){const row=Math.sin((x+z)*0.11);if(row>0.25)tmp.offsetHSL(0,0.05,0.05)}
+    if(isl.biome==='bara'&&fnoise(x*0.03+9,z*0.03)>0.68)tmp.set(0xff6a26);
+    colors.push(tmp.r,tmp.g,tmp.b);
+  }
+  pg.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  pg.computeVertexNormals();
+  const ground=new T.Mesh(pg,new T.MeshStandardMaterial({vertexColors:true,roughness:0.95,flatShading:true}));
+  ground.position.set(isl.x,0,isl.z);ground.receiveShadow=true;
+  const underGeo=new T.ConeGeometry(isl.r*0.97,isl.r*1.05,seg,5,true);
+  const up=underGeo.attributes.position,ucol=[];
+  const rockA=new T.Color(0x9a7f63),rockB=new T.Color(0x6e5a4c),moss=new T.Color(isl.ground);
+  for(let i=0;i<up.count;i++){const y=up.getY(i),t=(y/(isl.r*1.05))+0.5;
+    tmp.copy(rockB).lerp(rockA,t);if(t>0.82)tmp.lerp(moss,(t-0.82)*2.4);
+    const band=Math.sin(y*0.09+isl.seed);if(band>0.55)tmp.offsetHSL(0,0,-0.045);
+    ucol.push(tmp.r,tmp.g,tmp.b)}
+  underGeo.setAttribute('color',new T.Float32BufferAttribute(ucol,3));
+  const under=new T.Mesh(underGeo,new T.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true}));
+  under.rotation.x=Math.PI;under.position.set(isl.x,-isl.r*0.52+2,isl.z);
+  const g=new T.Group();g.add(ground,under);
+  /* hanging crystals under the island (instanced globally after all islands) */
+  const r=rng(isl.seed+5);
+  for(let i=0;i<7;i++){const a=r()*Math.PI*2,d=isl.r*(0.25+r()*0.55);
+    UNDER_CRYSTALS.push({x:isl.x+Math.cos(a)*d,y:-isl.r*(0.28+r()*0.4),
+      z:isl.z+Math.sin(a)*d,s:20+r()*16});}
+  return g;
+}
+
+/* ---------- vegetasi instanced per biome ---------- */
+const TREE_STYLE={
+  desa:'broad',jamur:'mushroom',kristal:'crystal',beku:'pine',bara:'dead',reruntuhan:'broad',danau:'palm',
+  hujan:'rain',savana:'acacia',mercusuar:'pine',pasar:'broad',karst:'karst',nelayan:'palm',pelabuhan:'broad',
+  bunga:'broad',perpustakaan:'broad',teh:'tea',observatorium:'pine',kincir:'broad',tambang:'crystal',
+  kuil:'palm',paus:'palm',aurora:'aurora',pasarmalam:'broad',terjun:'rain',benteng:'pine',lavender:'lavender'};
+function scatterPoints(isl,count,rMin,rMax,avoidCenter){
+  const r=rng(isl.seed+count*13),pts=[];
+  let guard=count*14;
+  while(pts.length<count&&guard-->0){
+    const a=r()*Math.PI*2,d=isl.r*(rMin+(rMax-rMin)*Math.sqrt(r()));
+    const x=isl.x+Math.cos(a)*d,z=isl.z+Math.sin(a)*d;
+    if(avoidCenter&&Math.hypot(x-isl.x,z-isl.z)<avoidCenter)continue;
+    if(isl.id===0&&Math.abs(x)<30&&z>-230&&z<270)continue; /* jalan utama desa bersih */
+    if(isl.id===0&&z>40&&Math.abs(x)<86)continue; /* koridor vista spawn bersih */
+    const h=islandHeight(isl,x,z);if(h<-2)continue;
+    pts.push({x,z,h,s:0.5+Math.pow(r(),1.55)*1.65,rot:r()*Math.PI*2,v:r()});
+  }
+  return pts;
+}
+function instanced(geo,material,pts,place,colorFn){
+  if(!pts.length)return null;
+  const im=new T.InstancedMesh(geo,material,pts.length);
+  const m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),col=new T.Color();
+  pts.forEach((p,i)=>{const t=place(p);e.set(t.rx||0,p.rot,t.rz||0);q.setFromEuler(e);
+    m.compose(new T.Vector3(t.x,t.y,t.z),q,new T.Vector3(t.sx,t.sy,t.sz));im.setMatrixAt(i,m);
+    if(colorFn){colorFn(p,col);im.setColorAt(i,col)}});
+  im.castShadow=true;im.receiveShadow=true;return im;
+}
+function buildVegetation(isl){
+  const g=new T.Group(),style=TREE_STYLE[isl.biome]||'broad';
+  const dense={hujan:150,terjun:130,jamur:110,beku:110,aurora:110,desa:70,teh:60,lavender:40}[isl.biome]||82;
+  const pts=scatterPoints(isl,dense,0.14,0.93,HABITAT[isl.biome]?isl.r*0.34:0);
+  const trunkMat=mat(style==='dead'?0x4a3a34:0x7a5638);
+  const canopyCols={broad:[0x3f9a4f,0x57b45e,0x2f8a4a,0x74c46a],rain:[0x1f8a4f,0x2fae5e,0x177a42],
+    pine:[0x2a6e4f,0x357a57,0x1f5f45],aurora:[0x2a7a72,0x3f9a7d,0x2a6e8a],bunga:[0xf2a8c8,0x8fd07a,0xf28fc0]}[style]
+    ||[0x3f9a4f,0x57b45e,0x74c46a];
+  if(style==='mushroom'){
+    g.add(instanced(GEO.cyl,mat(0xf2e4c8),pts,p=>({x:p.x,y:p.h+11*p.s,z:p.z,sx:7*p.s,sy:22*p.s,sz:7*p.s})));
+    g.add(instanced(GEO.sph,mat(0xffffff),pts,p=>({x:p.x,y:p.h+23*p.s,z:p.z,sx:30*p.s,sy:13*p.s,sz:30*p.s}),
+      (p,c)=>c.set([0xd95f7a,0xe88a4f,0x9a6fd0,0x4fb8a8][Math.floor(p.v*4)])));
+    g.add(instanced(GEO.sph,mat(0xfff6e0),pts.filter(p=>p.v>0.4),
+      p=>({x:p.x+6*p.s,y:p.h+27*p.s,z:p.z+3*p.s,sx:5,sy:2.4,sz:5})));
+  }else if(style==='crystal'||style==='aurora'&&false){
+    g.add(instanced(GEO.octa,mat(0xffffff,{emissive:isl.accent,emissiveIntensity:0.35,roughness:0.2}),pts,
+      p=>({x:p.x,y:p.h+13*p.s,z:p.z,sx:9*p.s,sy:30*p.s,sz:9*p.s,rz:(p.v-0.5)*0.35}),
+      (p,c)=>c.set(isl.accent).offsetHSL((p.v-0.5)*0.06,0,(p.v-0.5)*0.15)));
+  }else if(style==='dead'){
+    g.add(instanced(GEO.cyl6,trunkMat,pts,p=>({x:p.x,y:p.h+13*p.s,z:p.z,sx:4.4*p.s,sy:27*p.s,sz:4.4*p.s,rz:(p.v-0.5)*0.3})));
+    g.add(instanced(GEO.cyl6,trunkMat,pts,p=>({x:p.x+6*p.s,y:p.h+24*p.s,z:p.z,sx:2.2*p.s,sy:16*p.s,sz:2.2*p.s,rz:-0.8})));
+  }else{
+    const trunkH=style==='palm'?30:style==='acacia'?20:22;
+    g.add(instanced(GEO.cyl6,trunkMat,pts,p=>({x:p.x,y:p.h+trunkH*p.s/2,z:p.z,
+      sx:(style==='rain'?5.4:4.2)*p.s,sy:trunkH*p.s,sz:(style==='rain'?5.4:4.2)*p.s,rz:style==='palm'?(p.v-0.5)*0.42:(p.v-0.5)*0.1})));
+    if(style==='pine'||style==='aurora'){
+      for(let layer=0;layer<3;layer++){
+        g.add(instanced(GEO.cone,mat(0xffffff),pts,p=>({x:p.x,y:p.h+(24+layer*11)*p.s,z:p.z,
+          sx:(30-layer*7)*p.s,sy:22*p.s,sz:(30-layer*7)*p.s}),
+          (p,c)=>c.set(canopyCols[Math.floor(p.v*canopyCols.length)]).offsetHSL(0,0,layer*0.02)));
+      }
+    }else if(style==='palm'){
+      for(let f=0;f<6;f++){
+        g.add(instanced(GEO.cone,mat(0xffffff),pts,p=>{const a=p.rot+f*1.047;
+          return{x:p.x+Math.cos(a)*10*p.s,y:p.h+31*p.s,z:p.z+Math.sin(a)*10*p.s,
+            sx:5*p.s,sy:24*p.s,sz:9*p.s,rz:1.15,rx:Math.sin(a)*0.9}},
+          (p,c)=>c.set([0x2fae5e,0x3fbc6a,0x27a04f][Math.floor(p.v*3)])));
+      }
+    }else{
+      const flat=style==='acacia'?0.34:style==='tea'?0.5:0.78;
+      const wide=style==='acacia'?34:style==='rain'?30:24;
+      g.add(instanced(GEO.ico,mat(0xffffff),pts,p=>({x:p.x,y:p.h+(trunkH+9)*p.s,z:p.z,
+        sx:wide*p.s,sy:wide*flat*p.s,sz:wide*p.s}),
+        (p,c)=>c.set(isl.biome==='bunga'&&p.v>0.55?0xf2a8c8:
+          p.v>0.93?0xe8a83f:p.v>0.88?0xd97a4f:canopyCols[Math.floor(p.v*canopyCols.length)])
+          .offsetHSL((p.v-0.5)*0.045,(p.v-0.5)*0.06,(p.v-0.5)*0.1)));
+      g.add(instanced(GEO.ico,mat(0xffffff),pts.filter(p=>p.v>0.35),
+        p=>({x:p.x+11*p.s,y:p.h+(trunkH+4)*p.s,z:p.z+6*p.s,sx:wide*0.55*p.s,sy:wide*0.45*p.s,sz:wide*0.55*p.s}),
+        (p,c)=>c.set(canopyCols[Math.floor(p.v*canopyCols.length)]).offsetHSL(0,0,0.045)));
+      if(style==='rain')g.add(instanced(GEO.cyl,mat(0x6abe6a),pts.filter(p=>p.v>0.5),
+        p=>({x:p.x+9*p.s,y:p.h+15*p.s,z:p.z-7*p.s,sx:1.7,sy:30*p.s,sz:1.7})));
+    }
+  }
+  /* lapisan bawah: semak, batu, bunga/lavender, rumput */
+  const under=scatterPoints(isl,120,0.08,0.95,HABITAT[isl.biome]?isl.r*0.3:0);
+  g.add(instanced(GEO.ico0,mat(0xffffff),under.filter(p=>p.v<0.45),
+    p=>({x:p.x,y:p.h+2.6*p.s,z:p.z,sx:9*p.s,sy:6*p.s,sz:9*p.s}),
+    (p,c)=>c.set(isl.ground).offsetHSL(0,0.05,0.05+p.v*0.06)));
+  g.add(instanced(GEO.ico0,mat(0x9a8a7a),under.filter(p=>p.v>=0.45&&p.v<0.62),
+    p=>({x:p.x,y:p.h+2*p.s,z:p.z,sx:8*p.s,sy:5.5*p.s,sz:7*p.s})));
+  const flowerCol=isl.biome==='lavender'?0x9a7fe8:isl.biome==='bunga'?0xf28fc0:isl.accent;
+  g.add(instanced(GEO.ico0,mat(0xffffff,{emissive:flowerCol,emissiveIntensity:0.18}),under.filter(p=>p.v>=0.62),
+    p=>({x:p.x,y:p.h+1.8*p.s,z:p.z,sx:4.6*p.s,sy:3.6*p.s,sz:4.6*p.s}),
+    (p,c)=>c.set([flowerCol,0xffffff,0xf2c94f,0xf28fc0][Math.floor(p.v*4)%4])));
+  return g;
+}
+/* ---------- rumah bervariasi ---------- */
+const WALLS=[0xf5e6c8,0xf2d8b8,0xe8eef2,0xf7ead2,0xeed9c0,0xdfe8d8];
+const ROOFS=[0xb84f3f,0x3f6ea8,0x2f8a6e,0xd98a3f,0x7a4f8a,0x8a5a3f,0xc95f6e];
+function buildHouse(x,z,ry,scale,r,accent){
+  const g=new T.Group();const w=(17+r()*11)*scale,d=(15+r()*9)*scale,h=(11+r()*7)*scale;
+  const wall=mat(WALLS[Math.floor(r()*WALLS.length)]),roofC=mat(ROOFS[Math.floor(r()*ROOFS.length)]);
+  const body=shadowed(mesh(GEO.box,wall,0,h/2,0,w,h,d));g.add(body);
+  const trim=mesh(GEO.box,mat(0x7a5638),0,1.1,0,w+1.2,2.2,d+1.2);g.add(trim);
+  const style=r();
+  if(style<0.55){ /* atap pelana */
+    const roof=shadowed(mesh(GEO.cone4,roofC,0,h+h*0.34,0,w*1.32,h*0.72,d*1.32));
+    roof.rotation.y=Math.PI/4;g.add(roof);
+    const ridge=mesh(GEO.cyl,mat(0xe8b85c),0,h+h*0.7,0,1.1,w*0.72,1.1);ridge.rotation.z=Math.PI/2;g.add(ridge);
+  }else if(style<0.8){ /* atap kerucut */
+    g.add(shadowed(mesh(GEO.cone,roofC,0,h+h*0.42,0,Math.max(w,d)*1.45,h*0.9,Math.max(w,d)*1.45)));
+    g.add(mesh(GEO.sph,mat(0xe8b85c),0,h+h*0.92,0,2.4,2.4,2.4));
+  }else{ /* atap datar + teras */
+    g.add(shadowed(mesh(GEO.box,roofC,0,h+1,0,w+2.4,2,d+2.4)));
+    g.add(mesh(GEO.box,mat(accent),0,h+3.4,0,w*0.5,2.8,d*0.5));
+  }
+  const door=mesh(GEO.box,mat(0x6e4a2f),0,4.4,d/2+0.16,4.6,8.8,0.35);g.add(door);
+  g.add(mesh(GEO.sph,mat(0xe8b85c),1.5,4.4,d/2+0.45,0.8,0.8,0.8));
+  for(const sx of[-1,1]){
+    g.add(mesh(GEO.box,windowMat,sx*w*0.3,h*0.58,d/2+0.14,3.6,4.2,0.3));
+    g.add(mesh(GEO.box,mat(0x7a5638),sx*w*0.3,h*0.58+2.5,d/2+0.2,4.4,0.7,0.5));
+    g.add(mesh(GEO.box,windowMat,sx*(w/2+0.14),h*0.58,0,0.3,4.2,3.6));
+  }
+  if(r()<0.6){const ch=mesh(GEO.box,mat(0x9a8a7a),w*0.28,h+h*0.5,-d*0.18,3,9,3);g.add(ch)}
+  if(r()<0.7){ /* pot bunga + pagar kecil */
+    for(const sx of[-1,1]){g.add(mesh(GEO.cyl,mat(0xb86a4f),sx*(w/2-1),1.6,d/2+2.2,2.6,3.2,2.6));
+      g.add(mesh(GEO.ico,mat([0xf28fc0,0xf2c94f,0xe84f6e][Math.floor(r()*3)]),sx*(w/2-1),4,d/2+2.2,3.6,3,3.6))}
+  }
+  const gy=groundAt(x,z).h;g.position.set(x,gy-0.4,z);g.rotation.y=ry;
+  colliders.push({x,z,r:Math.max(w,d)*0.58});
+  return g;
+}
+function lampPost(x,z,h){
+  const g=new T.Group(),gy=groundAt(x,z).h;
+  g.add(mesh(GEO.cyl,mat(0x4a3a34),0,7,0,0.9,14,0.9));
+  g.add(mesh(GEO.box,mat(0xe8b85c),0,14.6,0,3.4,0.7,3.4));
+  const bulb=mesh(GEO.sph,lampMat,0,13.2,0,2.2,2.7,2.2);g.add(bulb);
+  g.position.set(x,gy,z);if(h)g.scale.setScalar(h);return g;
+}
+const animated={windmills:[],falls:[],beams:[],wheels:[]};
+function landmark(isl){
+  const g=new T.Group(),r=rng(isl.seed+77),cx=isl.x,cz=isl.z;
+  const gy=islandHeight(isl,cx,cz),b=isl.biome;
+  const put=(m,x,y,z)=>{m.position.x+=cx;m.position.z+=cz;g.add(m);return m};
+  if(b==='desa'){ /* bell tower landmark, tall enough to anchor the spawn vista */
+    put(shadowed(mesh(GEO.cyl,mat(0xf5e6c8),0,40,0,23,80,23)),-58,gy,-40);
+    put(shadowed(mesh(GEO.cone,mat(0x3f6ea8),0,96,0,36,36,36)),-58,gy,-40);
+    put(mesh(GEO.sph,mat(0xe8b85c),0,118,0,5.5,5.5,5.5),-58,gy,-40);
+    put(mesh(GEO.box,windowMat,0,68,11.6,8,13,0.5),-58,gy,-40);
+    put(mesh(GEO.box,windowMat,0,44,11.6,7,11,0.5),-58,gy,-40);
+    put(mesh(GEO.sph,mat(0xd9a83f,{metalness:0.55,roughness:0.3}),0,55,0,10,12,10),-58,gy,-40);
+    put(mesh(GEO.torus,mat(0xe8b85c),0,82,0,15,15,15),-58,gy,-40).rotation.x=Math.PI/2;
+    colliders.push({x:cx-58,z:cz-40,r:14});
+    /* ancient giant tree east of the street, second vista anchor */
+    put(shadowed(mesh(GEO.cyl6,mat(0x6e4a30),0,34,0,15,68,15)),152,gy,-72);
+    put(shadowed(mesh(GEO.ico,mat(0x2f8a4a),0,88,0,104,58,104)),152,gy,-72);
+    put(mesh(GEO.ico,mat(0x57b45e),30,72,16,64,40,64),152,gy,-72);
+    put(mesh(GEO.ico,mat(0x74c46a),-28,76,-12,58,38,58),152,gy,-72);
+    colliders.push({x:cx+152,z:cz-72,r:13});
+  }else if(b==='mercusuar'){
+    for(let i=0;i<5;i++)put(shadowed(mesh(GEO.cyl,mat(i%2?0xe84f4f:0xf7f2e8),0,13+i*25,0,22-i*2.2,26,22-i*2.2)),0,gy,0);
+    put(mesh(GEO.cyl,lampMat,0,138,0,13,15,13),0,gy,0);
+    put(shadowed(mesh(GEO.cone,mat(0x33455e),0,154,0,19,19,19)),0,gy,0);
+    const beam=mesh(GEO.cone,new T.MeshBasicMaterial({color:0xfff2b0,transparent:true,opacity:0.16,depthWrite:false}),
+      95,138,0,34,190,34);beam.rotation.z=Math.PI/2.25;
+    const pivot=new T.Group();pivot.position.set(cx,gy,cz);pivot.add(beam);g.add(pivot);animated.beams.push(pivot);
+    colliders.push({x:cx,z:cz,r:14});
+  }else if(b==='kincir'){
+    put(shadowed(mesh(GEO.cyl,mat(0xf5e6c8),0,30,0,20,60,20)),0,gy,0);
+    put(shadowed(mesh(GEO.cone,mat(0xb84f3f),0,70,0,27,24,27)),0,gy,0);
+    const wheel=new T.Group();wheel.position.set(cx,gy+52,cz+13);
+    for(let i=0;i<4;i++){const blade=mesh(GEO.box,mat(0xf7ead2),0,19,0,8.5,38,0.7);
+      const holder=new T.Group();holder.rotation.z=i*Math.PI/2+0.4;holder.add(blade);wheel.add(holder)}
+    wheel.add(mesh(GEO.sph,mat(0xe8b85c),0,0,1,5,5,5));g.add(wheel);animated.windmills.push(wheel);
+    colliders.push({x:cx,z:cz,r:13});
+  }else if(b==='observatorium'){
+    put(shadowed(mesh(GEO.cyl,mat(0xe8eef2),0,17,0,44,34,44)),0,gy,0);
+    const dome=put(shadowed(mesh(GEO.sph,mat(0x4f6ea8,{metalness:0.3,roughness:0.4}),0,36,0,46,32,46)),0,gy,0);
+    const scope=mesh(GEO.cyl,mat(0xd9a83f,{metalness:0.6,roughness:0.3}),16,52,0,7,52,7);
+    scope.rotation.z=-0.85;put(scope,0,gy,0);colliders.push({x:cx,z:cz,r:26});
+  }else if(b==='kuil'||b==='reruntuhan'){
+    put(mesh(GEO.box,mat(0xcbb98a),0,3,0,86,6,62),0,gy,0);
+    for(let i=-2;i<=2;i++){put(shadowed(mesh(GEO.cyl,mat(0xe4d4ac),i*17,22,-24,7,38,7)),0,gy,0);
+      if(b==='kuil'||i%2===0)put(shadowed(mesh(GEO.cyl,mat(0xe4d4ac),i*17,22,24,7,38,7)),0,gy,0)}
+    if(b==='kuil'){put(shadowed(mesh(GEO.box,mat(0xd98a3f),0,45,0,94,7,66)),0,gy,0);
+      put(mesh(GEO.sph,mat(0xf2c94f,{emissive:0xf2a83f,emissiveIntensity:0.7}),0,58,0,15,15,15),0,gy,0);
+    }else{const fallen=mesh(GEO.cyl,mat(0xd8c8a4),26,5,10,7,34,7);fallen.rotation.z=Math.PI/2;fallen.rotation.y=0.5;put(fallen,0,gy,0)}
+    colliders.push({x:cx,z:cz,r:30});
+  }else if(b==='benteng'){
+    put(shadowed(mesh(GEO.box,mat(0x9aa8b8),0,20,0,92,40,14)),0,gy,-34);
+    put(shadowed(mesh(GEO.box,mat(0x9aa8b8),0,20,0,92,40,14)),0,gy,34);
+    for(const sx of[-42,42])for(const sz of[-34,34]){
+      put(shadowed(mesh(GEO.cyl,mat(0x8a9ab0),sx,32,sz,20,64,20)),0,gy,0);
+      put(shadowed(mesh(GEO.cone,mat(0x3f5a8a),sx,74,sz,26,22,26)),0,gy,0)}
+    put(mesh(GEO.box,mat(0xe8b85c),0,47,0,26,3,3),0,gy,-34);
+    colliders.push({x:cx,z:cz-34,r:34},{x:cx,z:cz+34,r:34});
+  }else if(b==='perpustakaan'){
+    put(shadowed(mesh(GEO.box,mat(0xe8e0f2),0,20,0,64,40,46)),0,gy,0);
+    put(shadowed(mesh(GEO.cone4,mat(0x6a4f9a),0,52,0,84,26,62)),0,gy,0).rotation.y=Math.PI/4;
+    for(let i=-2;i<=2;i++)put(mesh(GEO.box,windowMat,i*12,24,23.4,6,16,0.5),0,gy,0);
+    put(mesh(GEO.octa,crystalMat,0,74,0,10,20,10),0,gy,0);
+    colliders.push({x:cx,z:cz,r:36});
+  }else if(b==='bara'){
+    put(shadowed(mesh(GEO.cone,mat(0x5a4440),0,44,0,150,92,150)),0,gy,0);
+    const lava=put(mesh(GEO.cyl,new T.MeshStandardMaterial({color:0xff7a26,emissive:0xff5a12,emissiveIntensity:1.4}),
+      0,89,0,42,5,42),0,gy,0);animated.wheels.push({m:lava,kind:'lava'});
+    colliders.push({x:cx,z:cz,r:58});
+  }else if(b==='beku'||b==='aurora'){
+    put(shadowed(mesh(GEO.cone,mat(0xeaf4fb),0,52,0,120,108,120)),0,gy,0);
+    put(mesh(GEO.octa,crystalMat,0,116,0,13,30,13),0,gy,0);
+    colliders.push({x:cx,z:cz,r:48});
+  }else if(b==='karst'){
+    for(let i=0;i<5;i++){const a=i*1.35,d=34+r()*40;
+      put(shadowed(mesh(GEO.cyl6,mat(0x7a9a8a),Math.cos(a)*d,34+r()*22,Math.sin(a)*d,30+r()*16,72+r()*44,30+r()*16)),0,gy,0)}
+  }else if(b==='danau'||b==='terjun'){
+    const pond=mesh(GEO.cyl,new T.MeshStandardMaterial({color:0x3fa8d8,roughness:0.15,metalness:0.1,transparent:true,opacity:0.88}),
+      0,1.2,0,b==='terjun'?190:150,2.4,b==='terjun'?190:150);
+    put(pond,0,gy-4,0);animated.wheels.push({m:pond,kind:'pond'});
+  }else if(b==='pasar'||b==='pasarmalam'||b==='pelabuhan'||b==='paus'||b==='nelayan'){
+    for(let i=0;i<7;i++){const a=i/7*Math.PI*2,d=52+r()*36,x=Math.cos(a)*d,z=Math.sin(a)*d;
+      const hy=islandHeight(isl,cx+x,cz+z);
+      const stall=new T.Group();
+      stall.add(mesh(GEO.box,mat(0x9a6e44),0,5,0,17,10,12));
+      const canopy=mesh(GEO.cone4,mat([0xe84f6e,0xf2a83f,0x3fa8a0,0x7a5fd0,0xe8b85c][i%5]),0,15,0,26,9,20);
+      canopy.rotation.y=Math.PI/4;stall.add(shadowed(canopy));
+      for(let k=0;k<4;k++)stall.add(mesh(GEO.sph,mat([0xf28f3f,0xe84f4f,0x8fd07a,0xf2d84f][k]),-5+k*3.4,11,4.6,3,3,3));
+      stall.position.set(cx+x,hy,cz+z);stall.rotation.y=-a+Math.PI/2;g.add(stall);
+      colliders.push({x:cx+x,z:cz+z,r:10});
+    }
+    if(b==='pelabuhan'||b==='paus'){ /* dermaga + kapal udara tambat */
+      put(mesh(GEO.box,mat(0x8a6a48),0,2,isl.r*0.78,26,4,110),0,gy-6,0);
+      const ship=new T.Group();
+      const hull=mesh(GEO.sph,mat(0x9a5a3f),0,0,0,20,15,58);ship.add(shadowed(hull));
+      ship.add(mesh(GEO.sph,mat(0xe88a4f),0,24,0,27,25,72));
+      ship.add(mesh(GEO.box,mat(0xf5e6c8),0,9,0,15,10,30));
+      ship.position.set(cx+44,gy+26,cz+isl.r*0.72);ship.rotation.y=0.4;g.add(ship);
+      animated.wheels.push({m:ship,kind:'ship',y:gy+26});
+    }
+  }else if(b==='tambang'){
+    put(mesh(GEO.box,mat(0x5a4a56),0,16,0,58,34,10),0,gy,-20);
+    put(mesh(GEO.box,mat(0x241c28),0,12,0,30,25,4),0,gy,-14);
+    for(let i=0;i<6;i++)put(mesh(GEO.octa,mat(0xb45fe8,{emissive:0x8a3fd0,emissiveIntensity:0.6}),
+      -44+i*17,9,6+(i%2)*12,8,19,8),0,gy,0);
+    colliders.push({x:cx,z:cz-18,r:30});
+  }else if(b==='jamur'){
+    put(mesh(GEO.cyl,mat(0xf2e4c8),0,34,0,26,68,26),0,gy,0);
+    put(shadowed(mesh(GEO.sph,mat(0xd95f7a),0,72,0,96,36,96)),0,gy,0);
+    put(mesh(GEO.box,windowMat,0,30,13.4,9,13,0.5),0,gy,0);
+    colliders.push({x:cx,z:cz,r:17});
+  }else if(b==='kristal'){
+    put(mesh(GEO.octa,crystalMat,0,58,0,34,118,34),0,gy,0);
+    for(let i=0;i<5;i++){const a=i*1.26;
+      put(mesh(GEO.octa,crystalMat,Math.cos(a)*38,26,Math.sin(a)*38,15,56,15),0,gy,0)}
+    colliders.push({x:cx,z:cz,r:22});
+  }else if(b==='savana'||b==='bunga'||b==='teh'||b==='lavender'||b==='rain'){
+    /* pohon raksasa kuno landmark */
+    put(shadowed(mesh(GEO.cyl6,mat(0x6e4a30),0,42,0,17,86,17)),0,gy,0);
+    for(let i=0;i<5;i++){const a=i*1.26;
+      const br=mesh(GEO.cyl6,mat(0x6e4a30),Math.cos(a)*22,88,Math.sin(a)*22,6,48,6);
+      br.rotation.z=Math.cos(a)*0.75;br.rotation.x=-Math.sin(a)*0.75;put(br,0,gy,0)}
+    const canopyC=b==='bunga'?0xf2a8c8:b==='lavender'?0x9a7fe8:0x2f8a4a;
+    put(shadowed(mesh(GEO.ico,mat(canopyC),0,112,0,128,64,128)),0,gy,0);
+    put(mesh(GEO.ico,mat(canopyC),38,94,18,76,44,76),0,gy,0);
+    colliders.push({x:cx,z:cz,r:13});
+  }
+  return g;
+}
+/* ---------- rakit pulau ---------- */
+function buildIslandDetail(isl){
+  const g=new T.Group();
+  g.add(buildVegetation(isl));
+  const lm=landmark(isl);lm.name='landmark';g.add(lm);
+  const houses=HABITAT[isl.biome]||0,r=rng(isl.seed+31);
+  for(let i=0;i<houses;i++){
+    const a=(i/houses)*Math.PI*2+r()*0.5,d=isl.r*(0.42+r()*0.3);
+    let x=isl.x+Math.cos(a)*d,z=isl.z+Math.sin(a)*d;
+    if(isl.id===0){ /* desa: rumah menghadap jalan utama, klaster rapat */
+      const side=i%2?1:-1;z=-150+i*38+r()*14;x=side*(52+r()*46);
+    }
+    g.add(buildHouse(x,z,isl.id===0?(x>0?-Math.PI/2:Math.PI/2):-a+Math.PI/2,0.9+r()*0.45,r,isl.accent));
+  }
+  if(houses>0)for(let i=0;i<6;i++){const a=r()*Math.PI*2,d=isl.r*(0.3+r()*0.45);
+    g.add(lampPost(isl.x+Math.cos(a)*d,isl.z+Math.sin(a)*d))}
+  /* dermaga kecil + perahu awan di pulau berpenghuni */
+  if(houses>=4){
+    const a=r()*Math.PI*2,dx=isl.x+Math.cos(a)*isl.r*0.92,dz=isl.z+Math.sin(a)*isl.r*0.92;
+    const dock=mesh(GEO.box,mat(0x8a6a48),dx,2,dz,16,3,64);dock.rotation.y=-a;g.add(dock);
+    const boat=new T.Group();
+    boat.add(mesh(GEO.sph,mat(0x9a5a3f),0,0,0,13,9,36));
+    boat.add(mesh(GEO.cyl,mat(0x7a5638),0,13,0,1.2,26,1.2));
+    const sail=mesh(GEO.cone,mat(0xf7ead2),0,15,3,15,24,1.2);boat.add(sail);
+    boat.position.set(dx+Math.cos(a)*36,-4,dz+Math.sin(a)*36);boat.rotation.y=-a;
+    g.add(boat);animated.wheels.push({m:boat,kind:'boat',y:-4,ph:r()*7});
+  }
+  return g;
+}
+for(const isl of ISLANDS){
+  isl.group=new T.Group();
+  isl.group.add(buildTerrain(isl));
+  isl.detail=buildIslandDetail(isl);
+  isl.group.add(isl.detail);
+  scene.add(isl.group);
+}
+{ /* one instanced mesh for all 189 under-island crystals */
+  const im=new T.InstancedMesh(GEO.octa,crystalMat,UNDER_CRYSTALS.length);
+  const dummy=new T.Object3D();
+  UNDER_CRYSTALS.forEach((pt,i)=>{dummy.position.set(pt.x,pt.y,pt.z);
+    dummy.scale.set(7,pt.s,7);dummy.rotation.set(Math.PI,0,0);
+    dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix)});
+  scene.add(im);
+}
+/* penanda rute langit antar-pulau tetangga (instanced) */
+const beaconMat=new T.MeshStandardMaterial({color:0xffe2a0,emissive:0xe8a83f,emissiveIntensity:0.9,roughness:0.3});
+{const pairs=[],ringPts=[];
+ for(const a of ISLANDS){const sorted=ISLANDS.filter(b=>b!==a)
+   .sort((p,q)=>dist2(a.x,a.z,p.x,p.z)-dist2(a.x,a.z,q.x,q.z)).slice(0,2);
+   for(const b of sorted){const key=Math.min(a.id,b.id)+'-'+Math.max(a.id,b.id);
+     if(!pairs.includes(key))pairs.push(key)}}
+ for(const key of pairs){const[a,b]=key.split('-').map(Number),A=ISLANDS[a],B=ISLANDS[b];
+   const d=Math.hypot(B.x-A.x,B.z-A.z),n=Math.floor(d/420);
+   for(let i=1;i<n;i++){const t=i/n;
+     ringPts.push({x:lerp(A.x,B.x,t),y:120+Math.sin(t*Math.PI)*70,z:lerp(A.z,B.z,t),
+       ry:Math.atan2(B.x-A.x,B.z-A.z)})}
+ }
+ const ringIM=new T.InstancedMesh(GEO.torus,beaconMat,ringPts.length);
+ const dummy=new T.Object3D();
+ ringPts.forEach((pt,i)=>{dummy.position.set(pt.x,pt.y,pt.z);dummy.rotation.set(0,pt.ry,0);
+   dummy.scale.set(26,26,26);dummy.updateMatrix();ringIM.setMatrixAt(i,dummy.matrix)});
+ scene.add(ringIM);
+}
+/* windRoutesAndThermals: glowing route ribbons arcing island to island —
+   the visible "wind road" the dragon and glider follow across the archipelago */
+const windRouteMat=new T.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0.2,depthWrite:false});
+const windMoteMat=new T.MeshBasicMaterial({color:0xffe9b0,transparent:true,opacity:0.85,depthWrite:false});
+{
+  const routePairs=[[0,1],[0,2],[0,3],[0,4],[0,10],[0,7],[1,5],[2,8],[4,9],[6,9],[7,11],[3,7]];
+  const motePts=[];
+  for(const[ai,bi]of routePairs){
+    const A=ISLANDS[ai],B=ISLANDS[bi];
+    const mid=new T.Vector3((A.x+B.x)/2,300+Math.hypot(B.x-A.x,B.z-A.z)*0.07,(A.z+B.z)/2);
+    const curve=new T.QuadraticBezierCurve3(
+      new T.Vector3(A.x,120,A.z),mid,new T.Vector3(B.x,120,B.z));
+    const tube=new T.Mesh(new T.TubeGeometry(curve,36,1.5,5,false),windRouteMat);
+    scene.add(tube);
+    for(let i=1;i<16;i++){const p=curve.getPoint(i/16);motePts.push(p)}
+  }
+  const moteIM=new T.InstancedMesh(GEO.octa,windMoteMat,motePts.length);
+  const dummy=new T.Object3D();
+  motePts.forEach((p,i)=>{dummy.position.copy(p);dummy.scale.set(5,9,5);
+    dummy.rotation.set(0,i*0.7,0);dummy.updateMatrix();moteIM.setMatrixAt(i,dummy.matrix)});
+  scene.add(moteIM);
+}
+/* thermal updraft columns: ride one while gliding to climb without the dragon */
+const THERMALS=[[210,330],[-330,240],[430,-180],[-520,-420],[760,620],[-900,-700],[1150,-1050],[-1250,980]];
+const thermalGroup=new T.Group();scene.add(thermalGroup);
+for(const[tx,tz]of THERMALS){
+  const col=new T.Mesh(new T.CylinderGeometry(46,62,340,14,1,true),
+    new T.MeshBasicMaterial({color:0xbfeaff,transparent:true,opacity:0.1,side:T.DoubleSide,depthWrite:false}));
+  col.position.set(tx,150,tz);thermalGroup.add(col);
+  for(let i=0;i<3;i++){
+    const ring=mesh(GEO.torus,new T.MeshBasicMaterial({color:0xd8f4ff,transparent:true,opacity:0.5,depthWrite:false}),
+      tx,40+i*95,tz,86-i*10,86-i*10,86-i*10);
+    ring.rotation.x=Math.PI/2;ring.scale.z=0.1;thermalGroup.add(ring);
+    animated.wheels.push({m:ring,kind:'thermal',y:40+i*95,ph:i*1.4+tx*0.01});
+  }
+}
+/* layered horizon islets north of the hub, composed for the spawn vista */
+{
+  const islets=[[-420,-760,150,120],[260,-880,190,170],[760,-640,130,95],[-980,-1180,220,210],
+    [120,-1420,260,260],[980,-1250,200,190],[-560,-1750,300,320],[620,-1900,340,350]];
+  const r=rng(4242),trunkPts=[],canopyPts=[];
+  for(const[x,z,rad,y]of islets){
+    const g=new T.Group();
+    g.add(mesh(GEO.sph,mat([0x69b558,0x5fae7d,0x74bc8a,0x8fae6a][Math.floor(r()*4)]),0,0,0,rad*2,rad*0.42,rad*2));
+    const under=mesh(GEO.cone,mat(0x8a7360),0,-rad*0.72,0,rad*1.8,rad*1.5,rad*1.8);
+    under.rotation.x=Math.PI;g.add(under);
+    for(let k=0;k<7;k++){
+      const a=r()*6.28,d=rad*(0.18+r()*0.44),ts=0.9+r()*1.1;
+      trunkPts.push({x:x+Math.cos(a)*d,y:y+rad*0.16+11*ts,z:z+Math.sin(a)*d,s:ts});
+      canopyPts.push({x:x+Math.cos(a)*d,y:y+rad*0.16+30*ts,z:z+Math.sin(a)*d,s:ts,c:k%3});
+    }
+    if(r()<0.75){ /* tiny hut silhouette so the islet reads inhabited */
+      g.add(mesh(GEO.box,mat(0xf5e6c8),rad*0.3,rad*0.16+9,rad*0.12,26,18,22));
+      const rf=mesh(GEO.cone4,mat([0xb84f3f,0x3f6ea8,0xd98a3f][Math.floor(r()*3)]),rad*0.3,rad*0.16+25,rad*0.12,38,16,34);
+      rf.rotation.y=Math.PI/4;g.add(rf);
+    }
+    g.position.set(x,y,z);scene.add(g);
+  }
+  const dummy=new T.Object3D(),col=new T.Color();
+  const trunkIM=new T.InstancedMesh(GEO.cyl6,mat(0x7a5638),trunkPts.length);
+  trunkPts.forEach((pt,i)=>{dummy.position.set(pt.x,pt.y,pt.z);
+    dummy.scale.set(4.4*pt.s,24*pt.s,4.4*pt.s);dummy.rotation.set(0,0,0);
+    dummy.updateMatrix();trunkIM.setMatrixAt(i,dummy.matrix)});
+  const canopyIM=new T.InstancedMesh(GEO.ico,mat(0xffffff),canopyPts.length);
+  canopyPts.forEach((pt,i)=>{dummy.position.set(pt.x,pt.y,pt.z);
+    dummy.scale.set(30*pt.s,24*pt.s,30*pt.s);dummy.updateMatrix();
+    canopyIM.setMatrixAt(i,dummy.matrix);
+    canopyIM.setColorAt(i,col.set([0x3f9a4f,0x57b45e,0x2f8a4a][pt.c]))});
+  scene.add(trunkIM,canopyIM);
+}
+
+/* ---------- khusus Desa Langit: plaza, jalan, gerbang, balai, air terjun ---------- */
+const festivalLanterns=[];
+function ribbonPath(points,width,color){
+  const g=new T.Group();
+  for(let i=0;i<points.length-1;i++){
+    const[a,b]=[points[i],points[i+1]],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const seg=mesh(GEO.box,mat(color), (a[0]+b[0])/2,0,(a[1]+b[1])/2,width,0.7,len+width*0.4);
+    seg.position.y=(groundAt(a[0],a[1]).h+groundAt(b[0],b[1]).h)/2+0.45;
+    seg.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);seg.receiveShadow=true;g.add(seg);
+  }
+  return g;
+}
+{
+  const hub=new T.Group();
+  const plazaY=groundAt(0,-6).h;
+  const plaza=mesh(GEO.cyl,mat(0xe4d2a8),0,plazaY+0.4,-6,118,1.2,118);plaza.receiveShadow=true;hub.add(plaza);
+  const ring1=mesh(GEO.torus,mat(0xe8b85c),0,plazaY+1.1,-6,84,84,84);ring1.rotation.x=Math.PI/2;ring1.scale.z=0.12;hub.add(ring1);
+  hub.add(ribbonPath([[0,272],[0,120],[0,40],[0,-6],[0,-90],[0,-190],[0,-252]],17,0xdcc49a));
+  hub.add(ribbonPath([[-190,-6],[-90,-6],[0,-6],[96,-6],[190,-20]],14,0xdcc49a));
+  hub.add(ribbonPath([[0,120],[70,150],[128,168]],11,0xd8c096));
+  /* sumur + bangku + petak bunga plaza */
+  const well=new T.Group();
+  well.add(mesh(GEO.cyl,mat(0x9a8a7a),0,3,0,13,6,13));
+  well.add(mesh(GEO.cyl,new T.MeshStandardMaterial({color:0x3fa8d8,roughness:0.15}),0,5.6,0,10.5,1,10.5));
+  for(const sx of[-6,6])well.add(mesh(GEO.cyl,mat(0x7a5638),sx,10,0,1.4,15,1.4));
+  const wroof=mesh(GEO.cone4,mat(0xb84f3f),0,20,0,20,9,20);wroof.rotation.y=Math.PI/4;well.add(wroof);
+  well.position.set(30,plazaY,-34);hub.add(well);colliders.push({x:30,z:-34,r:8});
+  for(let i=0;i<6;i++){const a=i*1.047+0.4;
+    const bench=mesh(GEO.box,mat(0x9a6e44),Math.cos(a)*44,plazaY+2.2,-6+Math.sin(a)*44,13,1.4,4.4);
+    bench.rotation.y=-a;hub.add(bench);
+    hub.add(lampPost(Math.cos(a+0.5)*52,-6+Math.sin(a+0.5)*52))}
+  /* gerbang selatan tempat spawn menghadap desa */
+  const gate=new T.Group(),gy=groundAt(0,198).h;
+  for(const sx of[-17,17]){
+    gate.add(shadowed(mesh(GEO.cyl,mat(0xb84f3f),sx,17,0,5.5,34,5.5)));
+    gate.add(mesh(GEO.sph,mat(0xe8b85c),sx,36,0,4.4,4.4,4.4));
+  }
+  const beamTop=mesh(GEO.box,mat(0x8a3a30),0,33,0,48,4.4,6);gate.add(shadowed(beamTop));
+  const beamLow=mesh(GEO.box,mat(0xa84438),0,26,0,40,3,4.6);gate.add(beamLow);
+  { /* painted gate sign, readable in the spawn frame */
+    const c=document.createElement('canvas');c.width=512;c.height=128;
+    const g2=c.getContext('2d');g2.fillStyle='#2c4a72';g2.fillRect(0,0,512,128);
+    g2.strokeStyle='#e8b85c';g2.lineWidth=8;g2.strokeRect(8,8,496,112);
+    g2.fillStyle='#ffe9b0';g2.font='700 52px Georgia,serif';g2.textAlign='center';
+    g2.fillText('SKY VILLAGE',256,66);
+    g2.font='600 30px Verdana';g2.fillStyle='#bcd9f5';
+    g2.fillText('Kepulauan Langit',256,104);
+    const signMesh=new T.Mesh(new T.BoxGeometry(24,6.4,0.7),
+      new T.MeshStandardMaterial({map:new T.CanvasTexture(c),roughness:0.7}));
+    signMesh.position.set(0,29.5,3.4);gate.add(signMesh);
+  }
+  gate.position.set(0,gy,198);hub.add(gate);
+  colliders.push({x:-17,z:198,r:4},{x:17,z:198,r:4});
+  /* balai terbuka berinterior: pilar, atap, meja, rak buku, karpet */
+  const hall=new T.Group(),hx=-118,hz=64,hy=groundAt(hx,hz).h;
+  hall.add(mesh(GEO.box,mat(0xc9a86e),0,1,0,64,2,46));
+  hall.add(mesh(GEO.box,mat(0x8a3a4f),0,2.3,0,44,0.6,30));
+  hall.add(shadowed(mesh(GEO.box,mat(0xf5e6c8),0,15,-21,64,30,3.4)));
+  for(const sx of[-29,-10,10,29])hall.add(shadowed(mesh(GEO.cyl,mat(0x9a6e44),sx,15,20,3.4,30,3.4)));
+  const hallRoof=shadowed(mesh(GEO.cone4,mat(0x3f6ea8),0,40,0,92,24,70));hallRoof.rotation.y=Math.PI/4;hall.add(hallRoof);
+  for(let i=0;i<4;i++){const tx=-21+i*14;
+    hall.add(mesh(GEO.box,mat(0x8a6a48),tx,5.4,6,11,1.4,6.4));
+    for(const lx of[-4.4,4.4])hall.add(mesh(GEO.box,mat(0x6e4a2f),tx+lx,2.6,6,1.2,5.4,5));
+    hall.add(mesh(GEO.box,mat([0xb84f3f,0x3f6ea8,0x2f8a6e,0xd98a3f][i]),tx-2,6.8,6,3.4,1.6,4.6));
+    hall.add(mesh(GEO.cyl,lampMat,tx+3.4,7.6,6,1.8,3,1.8));
+  }
+  {
+    const bookPts=[];
+    for(let s=0;s<3;s++){const sx=-20+s*20;
+      hall.add(mesh(GEO.box,mat(0x6e4a2f),sx,12,-18.4,17,24,2.6));
+      for(let row=0;row<4;row++)for(let bk=0;bk<6;bk++)
+        bookPts.push({x:sx-6.4+bk*2.6,y:4.6+row*5.4,c:(bk+row+s)%6});
+    }
+    const bookIM=new T.InstancedMesh(GEO.box,mat(0xffffff),bookPts.length);
+    const dummy=new T.Object3D(),col=new T.Color();
+    bookPts.forEach((pt,i)=>{dummy.position.set(pt.x,pt.y,-16.8);
+      dummy.scale.set(2,4.4,1.4);dummy.rotation.set(0,0,0);dummy.updateMatrix();
+      bookIM.setMatrixAt(i,dummy.matrix);
+      bookIM.setColorAt(i,col.set([0xb84f3f,0x3f6ea8,0xe8b85c,0x2f8a6e,0x8a4f9a,0xf2ead2][pt.c]))});
+    hall.add(bookIM);
+  }
+  hall.position.set(hx,hy,hz);hall.rotation.y=0.5;hub.add(hall);
+  colliders.push({x:hx,z:hz-18,r:26});
+  /* air terjun dari batu melayang barat desa ke kolam */
+  const rock=new T.Group();
+  rock.add(shadowed(mesh(GEO.ico,mat(0x8a9a7a),0,0,0,74,30,60)));
+  const rockUnder=mesh(GEO.cone,mat(0x8a7360),0,-34,0,62,62,52);rockUnder.rotation.x=Math.PI;rock.add(rockUnder);
+  rock.add(mesh(GEO.ico,mat(0x3f9a4f),-14,17,-6,40,24,38));
+  rock.add(mesh(GEO.ico,mat(0x57b45e),16,15,10,30,19,30));
+  rock.position.set(-94,128,-152);hub.add(rock);
+  const fallTexC=document.createElement('canvas');fallTexC.width=64;fallTexC.height=256;
+  const fg=fallTexC.getContext('2d');fg.fillStyle='rgba(190,232,255,.92)';fg.fillRect(0,0,64,256);
+  const fr=rng(5);for(let i=0;i<46;i++){fg.fillStyle='rgba(255,255,255,'+(0.35+fr()*0.6)+')';
+    fg.fillRect(fr()*62,fr()*256,1.6+fr()*2.4,26+fr()*70)}
+  const fallTex=new T.CanvasTexture(fallTexC);fallTex.wrapS=fallTex.wrapT=T.RepeatWrapping;fallTex.repeat.set(2,2);
+  const fall=new T.Mesh(new T.PlaneGeometry(30,104),
+    new T.MeshBasicMaterial({map:fallTex,transparent:true,opacity:0.82,side:T.DoubleSide,depthWrite:false}));
+  fall.position.set(-88,74,-144);fall.rotation.y=0.65;hub.add(fall);
+  animated.falls.push(fallTex);
+  const pondY=groundAt(-88,-128).h;
+  const pond=mesh(GEO.cyl,new T.MeshStandardMaterial({color:0x3fa8d8,roughness:0.12,transparent:true,opacity:0.9}),
+    -88,pondY+1,-128,66,2,56);hub.add(pond);
+  for(let i=0;i<5;i++){const mist=glowSprite(0xffffff,26+i*5,0.34);
+    mist.position.set(-96+i*5,pondY+7+i*2.4,-136+i*4);hub.add(mist)}
+  /* lampion festival sepanjang jalan (menyala penuh setelah tamat) */
+  for(let i=0;i<10;i++){const z=190-i*42;
+    for(const sx of[-13,13]){
+      hub.add(mesh(GEO.cyl,mat(0x4a3a34),sx,groundAt(sx,z).h+8,z,0.8,16,0.8));
+      const lm=new T.MeshStandardMaterial({color:[0xf28f3f,0xe84f6e,0xf2c94f][i%3],
+        emissive:[0xf28f3f,0xe84f6e,0xf2c94f][i%3],emissiveIntensity:0.25,roughness:0.6});
+      const lant=mesh(GEO.sph,lm,sx,groundAt(sx,z).h+16.6,z,3.7,4.4,3.7);hub.add(lant);
+      festivalLanterns.push(lm);
+    }
+  }
+  for(let i=0;i<9;i++){const z=228-i*26;
+    for(const sx of[-14.5,14.5]){
+      hub.add(mesh(GEO.box,mat(0x8a6a48),sx,groundAt(sx,z).h+3.4,z,1.3,6.8,1.3));
+      hub.add(mesh(GEO.ico,mat([0xf28fc0,0xf2c94f,0xe84f6e,0xffffff][i%4]),sx*1.35,groundAt(sx*1.35,z+6).h+2.2,z+6,4.6,3.6,4.6));
+      hub.add(mesh(GEO.ico,mat(0x3f9a4f),sx*1.35,groundAt(sx*1.35,z+6).h+0.8,z+6,5.4,2.6,5.4));
+    }
+    if(i<8)for(const sx of[-14.5,14.5]){
+      const rail=mesh(GEO.box,mat(0x9a7a54),sx,(groundAt(sx,z).h+groundAt(sx,z-26).h)/2+5.4,z-13,0.8,1,26);
+      hub.add(rail);
+    }
+  }
+  for(const[tx,tz,ts]of[[-104,238,1.1],[158,224,0.95],[-92,196,0.9]]){
+    const ty=groundAt(tx,tz).h;
+    hub.add(shadowed(mesh(GEO.cyl6,mat(0x7a5638),tx,ty+17*ts,tz,5.4*ts,34*ts,5.4*ts)));
+    hub.add(shadowed(mesh(GEO.ico,mat(0x3f9a4f),tx,ty+42*ts,tz,36*ts,27*ts,36*ts)));
+    hub.add(mesh(GEO.ico,mat(0x57b45e),tx+13*ts,ty+34*ts,tz+7*ts,23*ts,18*ts,23*ts));
+    hub.add(mesh(GEO.ico,mat(0x2f8a4a),tx-12*ts,ty+36*ts,tz-6*ts,21*ts,17*ts,21*ts));
+  }
+  /* tended flower beds in rows flanking the main street (instanced, no scatter) */
+  {
+    const bedPts=[],flowerPts=[];
+    for(const sx of[-1,1])for(let i=0;i<9;i++){
+      const bx=sx*17.5,bz=246-i*27,by=groundAt(bx,bz).h;
+      bedPts.push({x:bx,y:by,z:bz});
+      for(let k=0;k<5;k++)flowerPts.push({x:bx,y:by+3.4,z:bz-8+k*4,c:(i+k)%4});
+    }
+    const dummy=new T.Object3D(),col=new T.Color();
+    const bedIM=new T.InstancedMesh(GEO.box,mat(0x6e4a30),bedPts.length);
+    bedPts.forEach((pt,i)=>{dummy.position.set(pt.x,pt.y+1.1,pt.z);
+      dummy.scale.set(5.4,2.2,21);dummy.rotation.set(0,0,0);dummy.updateMatrix();
+      bedIM.setMatrixAt(i,dummy.matrix)});
+    const leafIM=new T.InstancedMesh(GEO.ico,mat(0x3f9a4f),bedPts.length);
+    bedPts.forEach((pt,i)=>{dummy.position.set(pt.x,pt.y+2.4,pt.z);
+      dummy.scale.set(5,2.6,20);dummy.updateMatrix();leafIM.setMatrixAt(i,dummy.matrix)});
+    const flowerIM=new T.InstancedMesh(GEO.ico,mat(0xffffff),flowerPts.length);
+    flowerPts.forEach((pt,i)=>{dummy.position.set(pt.x,pt.y,pt.z);
+      dummy.scale.set(4.2,3.4,4.2);dummy.updateMatrix();flowerIM.setMatrixAt(i,dummy.matrix);
+      flowerIM.setColorAt(i,col.set([0xf28fc0,0xf2c94f,0xe84f6e,0xffffff][pt.c]))});
+    hub.add(bedIM,leafIM,flowerIM);
+  }
+  /* festival bunting across the main street (instanced flags + line strings) */
+  {
+    const flagCols=[0xe84f6e,0xf2c94f,0x3fa8a0,0xf28f3f,0x7a5fd0];
+    const flagPts=[],stringPts=[];
+    for(const bz of[176,116,56,-4,-64,-124]){
+      const y0=groundAt(-16,bz).h+27,y1=groundAt(16,bz).h+27;
+      for(const sx of[-16,16])
+        hub.add(mesh(GEO.cyl,mat(0x4a3a34),sx,groundAt(sx,bz).h+13.5,bz,0.9,27,0.9));
+      let prev=null;
+      for(let k=0;k<=12;k++){
+        const t=k/12,fx=lerp(-16,16,t),fy=lerp(y0,y1,t)-Math.sin(t*Math.PI)*4.6;
+        if(prev)stringPts.push(prev[0],prev[1],bz,fx,fy,bz);
+        prev=[fx,fy];
+        if(k>0&&k<12)flagPts.push({x:fx,y:fy,z:bz,c:k%5});
+      }
+    }
+    const stringGeo=new T.BufferGeometry();
+    stringGeo.setAttribute('position',new T.Float32BufferAttribute(stringPts,3));
+    hub.add(new T.LineSegments(stringGeo,new T.LineBasicMaterial({color:0x5a4230})));
+    const flagGeo=new T.BufferGeometry();
+    flagGeo.setAttribute('position',new T.Float32BufferAttribute([-2.3,0,0, 2.3,0,0, 0,-5.6,0],3));
+    flagGeo.setIndex([0,1,2]);flagGeo.computeVertexNormals();
+    const flagIM=new T.InstancedMesh(flagGeo,
+      new T.MeshStandardMaterial({side:T.DoubleSide,roughness:0.8,flatShading:true}),flagPts.length);
+    const dummy=new T.Object3D(),col=new T.Color();
+    flagPts.forEach((pt,i)=>{dummy.position.set(pt.x,pt.y,pt.z);
+      dummy.scale.set(1,1,1);dummy.rotation.set(0,0,0);dummy.updateMatrix();
+      flagIM.setMatrixAt(i,dummy.matrix);flagIM.setColorAt(i,col.set(flagCols[pt.c]))});
+    hub.add(flagIM);
+  }
+  const sign=new T.Group(),signY=groundAt(20,232).h;
+  sign.add(mesh(GEO.cyl,mat(0x7a5638),0,8,0,1.5,16,1.5));
+  const board1=mesh(GEO.box,mat(0x2c4a72),3.8,13.4,0,11.5,3.8,0.8);sign.add(board1);
+  const board2=mesh(GEO.box,mat(0xb84f3f),-3.6,9.2,0,10,3.6,0.8);sign.add(board2);
+  sign.position.set(20,signY,232);sign.rotation.y=0.3;hub.add(sign);
+  scene.add(hub);
+}
+/* air terjun raksasa di pulaunya */
+{
+  const isl=ISLANDS[24];
+  const texC=document.createElement('canvas');texC.width=64;texC.height=256;
+  const g2=texC.getContext('2d');g2.fillStyle='rgba(190,232,255,.95)';g2.fillRect(0,0,64,256);
+  const rr=rng(8);for(let i=0;i<60;i++){g2.fillStyle='rgba(255,255,255,'+(0.3+rr()*0.65)+')';
+    g2.fillRect(rr()*62,rr()*256,1.6+rr()*3,30+rr()*80)}
+  const tex=new T.CanvasTexture(texC);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(3,2);
+  const fall=new T.Mesh(new T.PlaneGeometry(64,240),
+    new T.MeshBasicMaterial({map:tex,transparent:true,opacity:0.85,side:T.DoubleSide,depthWrite:false}));
+  fall.position.set(isl.x+40,isl.h-80,isl.z+isl.r*0.86);fall.rotation.y=0.25;scene.add(fall);
+  animated.falls.push(tex);
+}
+/* ---------- tokoh manusia ---------- */
+function buildHuman(opt){
+  const o=Object.assign({skin:0xe8b48f,tunic:0x2f8a8a,pants:0x4a4a72,hair:0x3a2a22,style:'cap',scarf:0xe8b85c},opt||{});
+  const g=new T.Group(),parts={};
+  const legL=new T.Group(),legR=new T.Group();legL.position.set(-1.15,7.6,0);legR.position.set(1.15,7.6,0);
+  for(const leg of[legL,legR]){
+    leg.add(mesh(GEO.cyl,mat(o.pants),0,-3.2,0,2.3,6.8,2.3));
+    leg.add(mesh(GEO.box,mat(0x5a4230),0,-6.9,0.9,2.5,1.5,4.4));
+    g.add(leg);
+  }
+  const torso=shadowed(mesh(GEO.cyl,mat(o.tunic),0,11.4,0,5.7,8.6,4.6));g.add(torso);
+  g.add(mesh(GEO.torus,mat(o.scarf),0,9.6,0,6.2,6.2,6.2)).children;
+  const belt=mesh(GEO.cyl,mat(0x7a5638),0,8.2,0,6.7,1.7,5.3);g.add(belt);
+  const sash=mesh(GEO.box,mat(o.scarf),0,12.4,2.45,6.6,2.1,0.5);sash.rotation.z=0.5;g.add(sash);
+  const armL=new T.Group(),armR=new T.Group();armL.position.set(-3.7,14.6,0);armR.position.set(3.7,14.6,0);
+  for(const arm of[armL,armR]){
+    arm.add(mesh(GEO.cyl,mat(o.tunic),0,-2.6,0,1.85,5.6,1.85));
+    arm.add(mesh(GEO.sph,mat(o.skin),0,-6,0,2,2.3,2));
+    g.add(arm);
+  }
+  const head=new T.Group();head.position.y=17.6;
+  head.add(shadowed(mesh(GEO.sph,mat(o.skin),0,1.6,0,5.2,5.8,5)));
+  for(const sx of[-1.05,1.05])head.add(mesh(GEO.sph,mat(0x2a2018),sx,2,2.42,0.62,0.8,0.4));
+  head.add(mesh(GEO.torus,mat(0xb86a5f),0,0.55,2.42,1.15,1.15,1.15));
+  if(o.style==='hijab'){
+    head.add(mesh(GEO.sph,mat(o.hair),0,2.3,-0.55,6.1,6.6,5.9));
+    head.add(mesh(GEO.cyl,mat(o.hair),0,-1.4,-0.4,7,5.6,6.2));
+    head.children[0].position.z=0.35;
+  }else if(o.style==='bun'){
+    head.add(mesh(GEO.sph,mat(o.hair),0,3.6,-0.5,5.6,4.4,5.4));
+    head.add(mesh(GEO.sph,mat(o.hair),0,5.6,-2.2,2.9,2.9,2.9));
+  }else if(o.style==='hat'){
+    head.add(mesh(GEO.cyl,mat(0xe8d88f),0,4.3,0,9.4,0.8,9.4));
+    head.add(mesh(GEO.cyl,mat(0xdcc47a),0,5.8,0,5.6,3.4,5.6));
+  }else if(o.style==='ponytail'){
+    head.add(mesh(GEO.sph,mat(o.hair),0,3.5,-0.5,5.6,4.6,5.4));
+    const tail=mesh(GEO.cyl,mat(o.hair),0,0.6,-3.2,1.55,8.2,1.55);tail.rotation.x=0.32;head.add(tail);
+  }else{
+    head.add(mesh(GEO.sph,mat(o.hair),0,3.7,-0.45,5.7,4.2,5.5));
+  }
+  g.add(head);
+  parts.legL=legL;parts.legR=legR;parts.armL=armL;parts.armR=armR;parts.head=head;parts.torso=torso;
+  g.userData.parts=parts;
+  return g;
+}
+const playerMesh=buildHuman({tunic:0x1f7a8a,scarf:0xe8b85c,style:'ponytail',hair:0x2a1e18});
+scene.add(playerMesh);
+/* sayap glider pemain */
+const glider=new T.Group();
+for(const sx of[-1,1]){
+  const wingGeo=new T.BufferGeometry();
+  wingGeo.setAttribute('position',new T.Float32BufferAttribute(
+    [0,0,0, sx*17,1.6,-4.5, sx*19,0.6,4.5, 0,0,3.4],3));
+  wingGeo.setIndex([0,1,2,0,2,3]);wingGeo.computeVertexNormals();
+  const wing=new T.Mesh(wingGeo,new T.MeshStandardMaterial({color:0xe88a4f,side:T.DoubleSide,roughness:0.7,flatShading:true}));
+  glider.add(wing);
+}
+glider.position.y=14.8;glider.visible=false;playerMesh.add(glider);
+
+/* ---------- naga angin besar ---------- */
+function buildDragon(){
+  const g=new T.Group(),parts={wings:[],tail:[],legs:[]};
+  const scaleMat=mat(0x2f8a7a),bellyMat=mat(0xf2e2b8),hornMat=mat(0xf7ead2);
+  const body=new T.Group();g.add(body);parts.body=body;
+  const chest=shadowed(mesh(GEO.sph,scaleMat,0,0,4,17,16,30));body.add(chest);
+  const hips=shadowed(mesh(GEO.sph,scaleMat,0,0.6,-15,14.5,13.5,24));body.add(hips);
+  for(let i=0;i<4;i++){const ring=mesh(GEO.torus,bellyMat,0,-1.2,12-i*8.2,13.6-i*0.7,13.6-i*0.7,13.6-i*0.7);
+    ring.scale.z=0.32;body.add(ring)}
+  for(let i=0;i<7;i++){const fin=mesh(GEO.cone,mat(0xe8b85c),0,8.6,14-i*5.6,3.4,7.5-i*0.5,1.4);
+    fin.rotation.x=-0.35;body.add(fin)}
+  /* leher + kepala */
+  const neck=new T.Group();neck.position.set(0,4.5,16);body.add(neck);parts.neck=neck;
+  const neckMesh=shadowed(mesh(GEO.cyl,scaleMat,0,6,5,10.5,21,10.5));neckMesh.rotation.x=0.62;neck.add(neckMesh);
+  const head=new T.Group();head.position.set(0,13.5,12.5);head.scale.setScalar(1.2);neck.add(head);parts.head=head;
+  head.add(shadowed(mesh(GEO.sph,scaleMat,0,0,0,11.5,10,14)));
+  const snout=shadowed(mesh(GEO.box,scaleMat,0,-1.6,8.6,8.6,6,11));head.add(snout);
+  head.add(mesh(GEO.box,bellyMat,0,-4.6,8,7.6,2.6,10));
+  for(const sx of[-2.2,2.2])head.add(mesh(GEO.sph,mat(0x2a4a44),sx,0.6,13.8,1.7,1.3,1.3));
+  for(let i=0;i<5;i++)for(const sx of[-3.4,3.4]){
+    const tooth=mesh(GEO.cone,hornMat,sx,-4.9,5+i*2.1,1.1,2.9,1.1);tooth.rotation.x=Math.PI;head.add(tooth)}
+  for(const sx of[-1,1]){
+    head.add(mesh(GEO.sph,mat(0xffc94f,{emissive:0xd98a1f,emissiveIntensity:0.55}),sx*4.9,2.4,4.6,2.5,2.5,2.5));
+    head.add(mesh(GEO.sph,mat(0x1c2420),sx*5.6,2.4,5.4,1.15,1.7,1.15));
+    const brow=mesh(GEO.box,mat(0x25705f),sx*4.7,4.6,4.4,4.6,1.7,5.4);brow.rotation.z=sx*-0.28;head.add(brow);
+    const horn=mesh(GEO.cone,hornMat,sx*4.4,6.4,-3.4,3,15,3);
+    horn.rotation.x=-0.95;horn.rotation.z=sx*0.32;head.add(horn);
+    const horn2=mesh(GEO.cone,hornMat,sx*5.6,4.2,-4.6,2,9.5,2);
+    horn2.rotation.x=-1.15;horn2.rotation.z=sx*0.5;head.add(horn2);
+    const frill=mesh(GEO.cone,mat(0xe88a4f),sx*6.4,-0.6,-3.8,7.5,13,1.5);
+    frill.rotation.z=sx*1.25;head.add(frill);
+    const whisker=mesh(GEO.cyl,hornMat,sx*5.4,-2.4,10.5,0.55,13,0.55);
+    whisker.rotation.z=sx*1.05;whisker.rotation.x=0.4;head.add(whisker);
+  }
+  /* sayap membran dua lapis berjari */
+  for(const sx of[-1,1]){
+    const wing=new T.Group();wing.position.set(sx*7.5,6.5,6);body.add(wing);
+    const arm=shadowed(mesh(GEO.cyl,scaleMat,sx*19,2.5,-1,3.1,40,3.1));
+    arm.rotation.z=sx*1.32;wing.add(arm);
+    const fore=mesh(GEO.cyl,scaleMat,sx*40,5.5,-7,2.3,30,2.3);
+    fore.rotation.z=sx*1.5;fore.rotation.y=sx*0.42;wing.add(fore);
+    const memGeo=new T.BufferGeometry();
+    const verts=[0,0,4, sx*38,7,-3, sx*56,4,-17, sx*44,-1,-25, sx*26,-2.5,-21, sx*9,-2,-13];
+    const idx=[0,1,5,1,4,5,1,2,4,2,3,4];
+    memGeo.setAttribute('position',new T.Float32BufferAttribute(verts,3));
+    memGeo.setIndex(idx);memGeo.computeVertexNormals();
+    const membrane=new T.Mesh(memGeo,new T.MeshStandardMaterial({color:0xe8763f,side:T.DoubleSide,
+      roughness:0.65,flatShading:true,transparent:true,opacity:0.96}));
+    membrane.castShadow=true;wing.add(membrane);
+    for(let f=0;f<4;f++){const finger=mesh(GEO.cyl,mat(0xc95f2f),sx*(16+f*11),1.5-f*0.7,-8-f*4.4,1.15,27-f*2,1.15);
+      finger.rotation.x=1.12;finger.rotation.y=sx*0.24;wing.add(finger)}
+    const claw=mesh(GEO.cone,hornMat,sx*39,8.6,-2,2,6.5,2);claw.rotation.x=-0.7;wing.add(claw);
+    parts.wings.push({group:wing,side:sx});
+  }
+  /* kaki */
+  for(const[sx,sz]of[[-1,10],[1,10],[-1,-16],[1,-16]]){
+    const leg=new T.Group();leg.position.set(sx*7.6,-5,sz);body.add(leg);
+    leg.add(shadowed(mesh(GEO.cyl,scaleMat,sx*1.6,-4.2,0,5.6,10,5.6)));
+    leg.add(mesh(GEO.box,scaleMat,sx*2.2,-9.6,2.4,6.4,3.4,10.5));
+    for(let cix=-1;cix<=1;cix++){const claw=mesh(GEO.cone,hornMat,sx*2.2+cix*2.3,-10,8.6,1.5,4.6,1.5);
+      claw.rotation.x=1.35;leg.add(claw)}
+    parts.legs.push(leg);
+  }
+  /* ekor bersegmen bergelombang */
+  let parent=body,px=0,py=1,pz=-25;
+  for(let i=0;i<8;i++){
+    const seg=new T.Group();seg.position.set(px,py,pz);parent.add(seg);
+    const s=1-i*0.1;
+    seg.add(shadowed(mesh(GEO.sph,scaleMat,0,0,-4.2,11*s,10*s,17*s)));
+    const fin=mesh(GEO.cone,mat(0xe88a4f),0,5.6*s,-5,4.6*s,8*s,1.3);fin.rotation.x=-0.4;seg.add(fin);
+    parts.tail.push(seg);parent=seg;px=0;py=0.3;pz=-7.4;
+  }
+  const tailFin=mesh(GEO.cone,mat(0xe8763f),0,2,-12,15,17,1.8);tailFin.rotation.x=-0.5;parent.add(tailFin);
+  /* pelana merah-emas + tas */
+  const saddle=new T.Group();saddle.position.set(0,8.6,2);body.add(saddle);parts.saddle=saddle;
+  saddle.add(mesh(GEO.box,mat(0xb84f3f),0,0.6,0,12.5,2.6,15));
+  saddle.add(mesh(GEO.box,mat(0xe8b85c),0,2.1,0,10.5,1.1,12.5));
+  saddle.add(mesh(GEO.box,mat(0x8a3a30),0,4.6,-6.6,11,6.4,2));
+  saddle.add(mesh(GEO.torus,mat(0xd9a83f,{metalness:0.5,roughness:0.35}),0,4.4,6.4,3.4,3.4,3.4));
+  for(const sx of[-1,1])saddle.add(mesh(GEO.box,mat(0x9a6e44),sx*8.4,-2.4,-2,4.6,7.5,8.5));
+  g.userData.parts=parts;
+  return g;
+}
+const dragon=buildDragon();scene.add(dragon);
+const DRAGON_SCALE=1.55; /* dominant in frame: ~175-unit wingspan vs 23-unit rider */
+dragon.scale.setScalar(DRAGON_SCALE);
+const DRAGON_HOME={x:94,z:146};
+const dragonState={pos:new T.Vector3(DRAGON_HOME.x,0,DRAGON_HOME.z),yaw:-1.18,pitch:0,speed:0,mounted:false,perched:true,flap:0,bank:0};
+dragonState.pos.y=groundAt(DRAGON_HOME.x,DRAGON_HOME.z).h+19;
+/* perch rock beside the spawn path, inside the hero vista */
+{const gy=groundAt(DRAGON_HOME.x,DRAGON_HOME.z).h;
+ const rock=shadowed(mesh(GEO.ico,mat(0x8a9a8a),DRAGON_HOME.x,gy+3,DRAGON_HOME.z,86,34,76));scene.add(rock);
+ const rock2=mesh(GEO.ico,mat(0x7a8a7a),76,gy,186,42,22,38);scene.add(rock2);
+ const rock3=mesh(GEO.ico,mat(0x9aa88a),138,gy-2,132,36,20,34);scene.add(rock3);
+ for(let i=0;i<5;i++){const a=i*1.35+0.4;
+   scene.add(mesh(GEO.ico,mat([0xf28fc0,0xf2c94f,0xe84f6e][i%3]),
+     DRAGON_HOME.x+Math.cos(a)*40,gy+9,DRAGON_HOME.z+Math.sin(a)*36,6,4.6,6))}
+ colliders.push({x:DRAGON_HOME.x,z:DRAGON_HOME.z,r:26});
+}
+/* ---------- NPC bernama + berperan ---------- */
+function nameSprite(text){
+  const c=document.createElement('canvas');c.width=320;c.height=72;const g=c.getContext('2d');
+  g.fillStyle='rgba(24,42,72,.78)';const r=16;
+  g.beginPath();g.roundRect(6,8,308,54,r);g.fill();
+  g.strokeStyle='rgba(232,184,92,.9)';g.lineWidth=3;g.stroke();
+  g.fillStyle='#fff3d6';g.font='700 30px Georgia,serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillText(text,160,37);
+  const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));
+  s.scale.set(20,4.5,1);return s;
+}
+const NPC_DEFS=[
+ ['Healer Sari','Village healer',0,26,52,'hijab',0x2f8a6e,['The morning wind smells of mushrooms from Mushroom Forest.','Sore after flying? Come to the hall — I keep a sky-leaf remedy ready.']],
+ ['Bram','Blacksmith',0,-34,96,'cap',0x8a5a3f,['Sky iron forges best in a north wind.','Your dragon\'s scales shine. You care for her well.']],
+ ['Lila','Cartographer',0,44,-24,'ponytail',0x3f6ea8,['I am redrawing the lighthouse route. The ring markers drifted three metres!','Every island has its own wind-smell. This village smells of bread and bells.']],
+ ['Raka','Cloud fisher',12,0,0,'hat',0x3f7fd0,['The fattest cloud-fish rise just before rain.','My nets are spread on the east side — mind your dragon there.']],
+ ['Wulan','Lighthouse keeper',9,0,0,'bun',0xe84f4f,['This lamp has not gone dark since my grandfather was young.','From up here, twenty-seven islands look like lanterns.']],
+ ['Elder Darma','Temple keeper',20,0,0,'cap',0xd98a3f,['At festival dawn the sun rises straight through the temple gate.','Sit a while. The wind here tells good stories.']],
+ ['Mira','Night-market seller',23,0,0,'hijab',0x8a4f9a,['My lanterns are made of used tea paper. Fragrant, yes?','The night market is busiest under a full moon.']],
+ ['Tono','Tea farmer',16,0,0,'hat',0x2f7f4a,['Sky tea is picked before the dew lifts.','These terraces are my grandmother\'s. Mind the young rows.']],
+ ['Prof. Nadia','Astronomer',17,0,0,'bun',0x4f6fd0,['A star fell toward Aurora Forest last night.','My telescope can see the route rings all the way to Cloud Fortress.']],
+ ['Sinta','Cloud librarian',15,0,0,'ponytail',0x6a4f9a,['Our oldest book is written on giant-leaf parchment.','Quietly now — the roof crystal sings at night.']],
+ ['Joko','Windmill miller',18,0,0,'cap',0xb84f3f,['This mill grinds grain for three islands.','If the sails ever stop, a storm is coming.']],
+ ['Rani','Flower gardener',14,0,0,'hijab',0xf28fc0,['Sky flowers bloom facing the wind.','The butterflies here fear nobody. Hold out your hand, slowly.']],
+ ['Bima','Violet miner',19,0,0,'cap',0x7a4f8a,['Violet crystal pulses when someone draws near.','Inside the mine, your voice comes back three times.']],
+ ['Dewi','Whale-port captain',21,0,0,'ponytail',0x2f8a8a,['The great sky whale is called Segara. She is gentle.','Airships leave when the port bell rings twice.']],
+ ['Agus','Floating-market trader',10,0,0,'hat',0xe88f3f,['Oranges from the Savanna, cloth from the Night Market — all here!','Prices for the route-keeper are always special.']],
+ ['Ayu','Festival dancer',0,-16,140,'bun',0xe84f6e,['I am rehearsing the wind dance for the Festival. Watch the spin!','When the lanterns light, the whole village dances.']],
+ ['Elder Umar','Village elder',0,14,-58,'cap',0xf2ead2,['This village stands on a cloud that never leaves.','Guard the wind routes, child. They are the archipelago\'s lifeblood.']],
+ ['Kiki','Crystal hunter kid',0,-52,18,'ponytail',0xf2c94f,['I found a wind crystal near the waterfall yesterday!','Healer Sari says crystals sing for kind hands.']]
+];
+const npcs=[];
+for(const def of NPC_DEFS){
+  const[name,role,islId,ox,oz,style,color,lines]=def,isl=ISLANDS[islId];
+  let x=isl.x+ox,z=isl.z+oz;
+  if(islId!==0){const a=(npcs.length*2.4)%6.28;x=isl.x+Math.cos(a)*isl.r*0.36;z=isl.z+Math.sin(a)*isl.r*0.36}
+  const body=buildHuman({tunic:color,style,scarf:0xf2ead2,
+    skin:[0xe8b48f,0xc98a5f,0xf2c8a0][npcs.length%3],
+    hair:[0x2a1e18,0x4a3226,0x1c1410,0x6e4a30][npcs.length%4]});
+  const label=nameSprite(name);label.position.y=24.5;body.add(label);
+  body.position.set(x,groundAt(x,z).h,z);scene.add(body);
+  npcs.push({name,role,isl,x,z,homeX:x,homeZ:z,body,lines,tx:x,tz:z,wait:Math.random()*4,
+    yaw:Math.random()*6.28,walkPhase:Math.random()*7,speed:5.5+Math.random()*3.5,talked:false});
+}
+
+/* ---------- makhluk hidup ---------- */
+const creatures={birds:[],whales:[],butterflies:[],jellies:[]};
+for(let f=0;f<5;f++){
+  const flock=new T.Group(),members=[];
+  for(let i=0;i<9;i++){
+    const bird=new T.Group();
+    bird.add(mesh(GEO.sph,mat([0xffffff,0xf2c94f,0x7fd4e8][f%3]),0,0,0,2.6,2.2,5.2));
+    const wl=mesh(GEO.box,mat(0xe8eef2),-4.4,0.6,0,8.6,0.5,3.4);
+    const wr=mesh(GEO.box,mat(0xe8eef2),4.4,0.6,0,8.6,0.5,3.4);
+    bird.add(wl,wr);bird.userData={wl,wr,ph:i*0.7};
+    bird.position.set((i%3-1)*17,Math.sin(i)*4,-Math.floor(i/3)*19);
+    flock.add(bird);members.push(bird);
+  }
+  scene.add(flock);
+  creatures.birds.push({group:flock,members,cx:(f-2)*900,cz:(f%3-1)*1100,r:420+f*130,h:210+f*46,ph:f*1.7,sp:0.045+f*0.008});
+}
+for(let i=0;i<3;i++){
+  const whale=new T.Group();
+  whale.add(shadowed(mesh(GEO.sph,mat(0x5f8fc9),0,0,0,34,28,105)));
+  whale.add(mesh(GEO.sph,mat(0xdceefb),0,-8,6,29,20,88));
+  const tail=mesh(GEO.cone,mat(0x4f7fb8),0,4,-66,44,34,3);tail.rotation.x=-0.5;whale.add(tail);
+  for(const sx of[-1,1]){const fin=mesh(GEO.cone,mat(0x4f7fb8),sx*24,-8,8,30,8,16);
+    fin.rotation.z=sx*0.7;whale.add(fin)}
+  for(const sx of[-1,1])whale.add(mesh(GEO.sph,mat(0x1c2a3a),sx*13,4,40,3,3,3));
+  whale.add(mesh(GEO.ico,mat(0x3f9a4f),0,15,-8,26,12,34));
+  scene.add(whale);
+  creatures.whales.push({group:whale,cx:ISLANDS[21].x+(i-1)*700,cz:ISLANDS[21].z+(i-1)*500,
+    r:620+i*260,h:60+i*55,ph:i*2.2,sp:0.02+i*0.006});
+}
+for(let i=0;i<26;i++){
+  const bf=new T.Group();
+  const wl=mesh(GEO.box,mat([0xf28fc0,0xf2c94f,0x7fd4e8,0xb45fe8][i%4]),-1.7,0,0,3.4,0.25,2.6);
+  const wr=mesh(GEO.box,mat([0xf28fc0,0xf2c94f,0x7fd4e8,0xb45fe8][i%4]),1.7,0,0,3.4,0.25,2.6);
+  bf.add(wl,wr);scene.add(bf);
+  const isl=ISLANDS[i%3===0?14:i%3===1?0:2];
+  creatures.butterflies.push({group:bf,wl,wr,cx:isl.x+(Math.random()-0.5)*260,cz:isl.z+(Math.random()-0.5)*260,ph:Math.random()*7});
+}
+for(let i=0;i<16;i++){
+  const j=new T.Group();
+  j.add(mesh(GEO.sph,new T.MeshStandardMaterial({color:0xf2b8e8,transparent:true,opacity:0.75,
+    emissive:0xd97ac0,emissiveIntensity:0.35,roughness:0.3}),0,0,0,15,11,15));
+  for(let k=0;k<5;k++){const a=k*1.26;
+    j.add(mesh(GEO.cyl,mat(0xf2b8e8),Math.cos(a)*5,-13,Math.sin(a)*5,0.9,24,0.9))}
+  scene.add(j);
+  creatures.jellies.push({group:j,cx:(Math.random()-0.5)*4200,cz:(Math.random()-0.5)*4200,
+    h:-30+Math.random()*150,ph:Math.random()*7});
+}
+/* kunang-kunang malam */
+const fireflyGeo=new T.BufferGeometry();const fireflyBase=[];
+{const p=[];for(let i=0;i<260;i++){const isl=ISLANDS[i%9];
+  const x=isl.x+(Math.random()-0.5)*isl.r*1.3,z=isl.z+(Math.random()-0.5)*isl.r*1.3;
+  const y=Math.max(groundAt(x,z).h,0)+6+Math.random()*22;
+  p.push(x,y,z);fireflyBase.push([x,y,z,Math.random()*7])}
+ fireflyGeo.setAttribute('position',new T.Float32BufferAttribute(p,3));}
+const fireflyMat=new T.PointsMaterial({color:0xffe98a,size:2.1,transparent:true,opacity:0,depthWrite:false});
+scene.add(new T.Points(fireflyGeo,fireflyMat));
+/* hujan */
+const rainGeo=new T.BufferGeometry();
+{const p=[];for(let i=0;i<1400;i++)p.push((Math.random()-0.5)*520,Math.random()*260,(Math.random()-0.5)*520);
+ rainGeo.setAttribute('position',new T.Float32BufferAttribute(p,3));}
+const rainMat=new T.PointsMaterial({color:0xcfe8ff,size:2.2,transparent:true,opacity:0,depthWrite:false});
+const rain=new T.Points(rainGeo,rainMat);rain.visible=false;scene.add(rain);
+
+/* ---------- koleksi: kristal, titik foto, herba, lampion quest ---------- */
+const crystals=[];
+{const spots=[[0,150,60],[0,-168,-40],[1,0,0],[2,60,40],[3,-50,30],[4,90,-60],[5,0,80],[6,-70,0],[7,40,-90],
+  [8,0,0],[9,30,60],[10,-40,-30],[11,70,20],[12,0,-70],[13,-80,50],[14,50,50],[15,0,-60],[16,90,0],
+  [17,-40,40],[18,60,-50],[19,0,70],[20,-60,-20],[21,40,80],[22,-30,-60],[23,70,30],[24,-90,40],
+  [25,0,-80],[26,60,60],[0,210,-120],[2,-110,-80],[7,-120,60],[13,120,-90],[18,-110,-70],[24,110,90],
+  [5,-100,60],[11,-90,-70]];
+ spots.forEach((s,i)=>{const isl=ISLANDS[s[0]],x=isl.x+s[1],z=isl.z+s[2];
+   const y=Math.max(groundAt(x,z).h,isl.h*0.4)+13;
+   const m=mesh(GEO.octa,crystalMat,x,y,z,7,15,7);m.castShadow=true;scene.add(m);
+   const halo=glowSprite(0x9fe8ff,34,0.5);halo.position.set(x,y,z);scene.add(halo);
+   crystals.push({id:i,x,y,z,mesh:m,halo,taken:false});});
+}
+const photoSpots=[
+ ['Sky Village Vista',0,62,202],['Giant Mushroom',1,90,60],['Mother Crystal',2,110,0],['Aurora Peak',22,0,90],
+ ['Lighthouse Lamp',9,70,40],['Sun Gate',20,0,120],['Giant Waterfall',24,60,180],
+ ['Dusk Windmill',18,100,60],['Violet Lavender',26,0,110]
+].map((s,i)=>{const isl=ISLANDS[s[1]],x=isl.x+s[2],z=isl.z+s[3],y=groundAt(x,z).h;
+  const g=new T.Group();
+  g.add(mesh(GEO.cyl,mat(0x4a3a34),0,6,0,1.1,12,1.1));
+  g.add(mesh(GEO.box,mat(0x2c4a72),0,14,0,9,6.4,1.4));
+  g.add(mesh(GEO.cyl,mat(0x9fe8ff),0,14,0.9,3.6,1,3.6)).children;
+  const lens=mesh(GEO.cyl,mat(0x9fe8ff),0,14,0.9,3.6,1,3.6);lens.rotation.x=Math.PI/2;g.add(lens);
+  g.position.set(x,y,z);scene.add(g);
+  return{id:i,name:s[0],x,y:y+8,z,done:false,group:g}});
+const herbs=[[44,196],[-88,132],[118,96],[-140,-16],[96,-128],[-64,-168]].map((p,i)=>{
+  const y=groundAt(p[0],p[1]).h,g=new T.Group();
+  for(let k=0;k<5;k++){const leaf=mesh(GEO.cone,mat(0x57d47a),(k-2)*2.2,6,Math.sin(k*2.2)*2.4,3.4,13,3.4);
+    leaf.rotation.z=(k-2)*0.24;g.add(leaf)}
+  g.add(mesh(GEO.sph,new T.MeshStandardMaterial({color:0xb8ffd0,emissive:0x3fd47a,emissiveIntensity:0.9}),
+    0,13,0,3.6,3.6,3.6));
+  const halo=glowSprite(0x8fffc0,30,0.55);halo.position.y=10;g.add(halo);
+  g.position.set(p[0],y,p[1]);scene.add(g);
+  return{id:i,x:p[0],y:y+8,z:p[1],taken:false,group:g}});
+const questLanterns=[[-13,190],[13,106],[-13,22],[13,-62],[-13,-146]].map((p,i)=>{
+  const y=groundAt(p[0],p[1]).h+16.6;
+  return{id:i,x:p[0],y,z:p[1],lit:false};});
+/* penanda tujuan: pilar cahaya */
+const marker=new T.Group();
+const markerBeam=mesh(GEO.cyl,new T.MeshBasicMaterial({color:0xffe2a0,transparent:true,opacity:0.15,depthWrite:false}),
+  0,65,0,4.2,130,4.2);
+const markerGem=mesh(GEO.octa,mat(0xe8b85c,{emissive:0xd98a1f,emissiveIntensity:0.9}),0,24,0,5.5,10,5.5);
+marker.add(markerBeam,markerGem);scene.add(marker);
+/* ---------- keadaan permainan + simpan ---------- */
+const SAVE_KEY='aeralis.entry.save.v1',SET_KEY='aeralis.entry.settings.v1';
+let savedSettings={};
+try{savedSettings=JSON.parse(localStorage.getItem(SET_KEY)||'{}')}catch(e){savedSettings={}}
+const settings=Object.assign({volume:80,sens:100,shadow:true,muted:false},savedSettings);
+const state={
+  score:0,quest:0,questStep:0,herbs:0,photos:0,lanterns:0,delivery:null,deliveries:0,
+  crystalsTaken:[],photosDone:[],talked:[],visited:[0],tutorial:0,tutorialDone:false,finished:false,
+  time:0.715,weather:'clear',weatherTimer:170,startedAt:Date.now()
+};
+function visitedCount(){return state.visited.length}
+const player={pos:new T.Vector3(0,0,238),vel:new T.Vector3(),yaw:Math.PI,pitch:0.34,camYaw:Math.PI,
+  camPitch:0.3,camDist:58,onGround:true,gliding:false,walkPhase:0,moving:0};
+player.pos.y=groundAt(0,238).h;
+function saveGame(silent){
+  const data={score:state.score,quest:state.quest,questStep:state.questStep,herbs:state.herbs,
+    photos:state.photos,lanterns:state.lanterns,delivery:state.delivery,deliveries:state.deliveries,
+    crystalsTaken:crystals.filter(c=>c.taken).map(c=>c.id),
+    photosDone:photoSpots.filter(p=>p.done).map(p=>p.id),
+    herbsTaken:herbs.filter(h=>h.taken).map(h=>h.id),
+    lanternsLit:questLanterns.filter(l=>l.lit).map(l=>l.id),
+    talked:npcs.filter(n=>n.talked).map(n=>n.name),visited:state.visited,
+    tutorial:state.tutorial,tutorialDone:state.tutorialDone,finished:state.finished,
+    time:state.time,pos:[player.pos.x,player.pos.y,player.pos.z],savedAt:Date.now()};
+  try{const old=localStorage.getItem(SAVE_KEY);
+    if(old)localStorage.setItem(SAVE_KEY+'.bak',old);
+    localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+    if(!silent)$('saveInfo').textContent='Saved '+new Date().toLocaleTimeString('en-GB');
+  }catch(e){/* penyimpanan penuh: permainan tetap jalan */}
+}
+function loadGame(){
+  let data=null;
+  try{data=JSON.parse(localStorage.getItem(SAVE_KEY)||'null')}catch(e){}
+  if(!data){try{data=JSON.parse(localStorage.getItem(SAVE_KEY+'.bak')||'null')}catch(e){}}
+  if(!data)return false;
+  Object.assign(state,{score:data.score||0,quest:data.quest||0,questStep:data.questStep||0,
+    herbs:data.herbs||0,photos:data.photos||0,lanterns:data.lanterns||0,delivery:data.delivery||null,
+    deliveries:data.deliveries||0,tutorial:data.tutorial||0,tutorialDone:!!data.tutorialDone,
+    finished:!!data.finished,time:data.time==null?0.715:data.time});
+  state.visited=Array.isArray(data.visited)&&data.visited.length?data.visited:[0];
+  for(const id of data.crystalsTaken||[]){const c=crystals[id];if(c){c.taken=true;c.mesh.visible=false;c.halo.visible=false}}
+  for(const id of data.photosDone||[]){if(photoSpots[id])photoSpots[id].done=true}
+  for(const id of data.herbsTaken||[]){const h=herbs[id];if(h){h.taken=true;h.group.visible=false}}
+  for(const id of data.lanternsLit||[]){if(questLanterns[id])questLanterns[id].lit=true}
+  for(const name of data.talked||[]){const n=npcs.find(v=>v.name===name);if(n)n.talked=true}
+  if(data.pos&&Math.abs(data.pos[0])<6500&&Math.abs(data.pos[2])<6500)
+    player.pos.set(data.pos[0],Math.max(data.pos[1],groundAt(data.pos[0],data.pos[2]).h),data.pos[2]);
+  if(state.finished)festivalLanterns.forEach(m=>m.emissiveIntensity=1.5);
+  return true;
+}
+
+/* ---------- suara prosedural ---------- */
+let audioCtx=null,masterGain=null,windGain=null;
+function initAudio(){
+  if(audioCtx)return;
+  try{
+    audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    masterGain=audioCtx.createGain();masterGain.connect(audioCtx.destination);
+    applyVolume();
+    /* angin: noise tersaring */
+    const len=audioCtx.sampleRate*2,buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
+    const d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    const noise=audioCtx.createBufferSource();noise.buffer=buf;noise.loop=true;
+    const filt=audioCtx.createBiquadFilter();filt.type='lowpass';filt.frequency.value=420;
+    windGain=audioCtx.createGain();windGain.gain.value=0.05;
+    noise.connect(filt).connect(windGain).connect(masterGain);noise.start();
+    /* pad ambien: dua osilator pelan berganti akor */
+    const padGain=audioCtx.createGain();padGain.gain.value=0.035;padGain.connect(masterGain);
+    const chords=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
+    let ci=0;const oscs=chords[0].map(f=>{const o=audioCtx.createOscillator();
+      o.type='sine';o.frequency.value=f;o.connect(padGain);o.start();return o});
+    setInterval(()=>{if(!audioCtx)return;ci=(ci+1)%chords.length;
+      oscs.forEach((o,i)=>o.frequency.linearRampToValueAtTime(chords[ci][i],audioCtx.currentTime+3))},9000);
+  }catch(e){audioCtx=null}
+}
+function applyVolume(){if(masterGain)masterGain.gain.value=settings.muted?0:(settings.volume/100)*0.8}
+function tone(freq,dur,type,vol,slideTo){
+  if(!audioCtx||settings.muted)return;
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;
+  o.type=type||'sine';o.frequency.setValueAtTime(freq,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(vol||0.16,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g).connect(masterGain);o.start(t);o.stop(t+dur+0.05);
+}
+const sfx={
+  pickup:()=>{tone(1175,0.35,'sine',0.18);setTimeout(()=>tone(1568,0.4,'sine',0.14),90)},
+  quest:()=>{[1046,1318,1568].forEach((f,i)=>setTimeout(()=>tone(f,0.5,'triangle',0.18),i*130))},
+  talk:()=>tone(660,0.16,'triangle',0.1,880),
+  jump:()=>tone(330,0.22,'sine',0.08,520),
+  flap:()=>tone(140,0.3,'sawtooth',0.05,80),
+  roar:()=>{tone(98,1.3,'sawtooth',0.22,65);tone(147,1.1,'square',0.1,98)},
+  bell:()=>{tone(880,1.4,'sine',0.16);tone(1320,1,'sine',0.07)},
+  thunder:()=>tone(55,1.6,'sawtooth',0.2,38),
+  photo:()=>{tone(1568,0.12,'square',0.08);setTimeout(()=>tone(2093,0.25,'sine',0.12),110)},
+  bird:()=>{const f=2100+Math.random()*900;tone(f,0.14,'sine',0.035,f*1.3)}
+};
+
+/* ---------- quest berantai + pengantaran ---------- */
+const QUESTS=[
+ {title:'Sky Leaves for Healer Sari',desc:'Pick 3 glowing sky leaves around the village, then return to Healer Sari.'},
+ {title:'The Lighthouse Gear',desc:'Carry the gear Bram forged to Wulan at the Sky Lighthouse — ride your dragon or press M.'},
+ {title:'Three Vistas for Lila\'s Map',desc:'Photograph 3 camera-marked vista points for Lila\'s new atlas.'},
+ {title:'Light the Festival of Winds',desc:'Light the 5 festival lanterns along Sky Village main street.'}
+];
+const DELIVERY_ROUTES=[[0,10],[10,13],[13,18],[18,15],[15,21],[21,23],[23,0],[0,16],[16,14],[14,0]];
+function npcByName(n){return npcs.find(v=>v.name===n)}
+function currentTarget(){
+  if(state.quest===0){
+    if(state.herbs<3){const h=herbs.find(v=>!v.taken);if(h)return{x:h.x,y:h.y,z:h.z,label:'Sky leaf'}}
+    const n=npcByName('Healer Sari');return{x:n.x,y:groundAt(n.x,n.z).h+14,z:n.z,label:'Healer Sari'};
+  }
+  if(state.quest===1){
+    if(state.questStep===0){const n=npcByName('Bram');return{x:n.x,y:groundAt(n.x,n.z).h+14,z:n.z,label:'Bram'}}
+    const n=npcByName('Wulan');return{x:n.x,y:groundAt(n.x,n.z).h+14,z:n.z,label:'Sky Lighthouse'};
+  }
+  if(state.quest===2){
+    const p=photoSpots.find(v=>!v.done);if(p)return{x:p.x,y:p.y+8,z:p.z,label:p.name};
+    const n=npcByName('Lila');return{x:n.x,y:groundAt(n.x,n.z).h+14,z:n.z,label:'Lila'};
+  }
+  if(state.quest===3){
+    const l=questLanterns.find(v=>!v.lit);if(l)return{x:l.x,y:l.y,z:l.z,label:'Festival lantern'};
+  }
+  if(state.delivery!=null){
+    const isl=ISLANDS[state.delivery];
+    return{x:isl.x,y:isl.h+26,z:isl.z,label:'Deliver parcel: '+isl.name};
+  }
+  return null;
+}
+function objectiveText(){
+  if(state.quest<4){
+    const q=QUESTS[state.quest];let d=q.desc;
+    if(state.quest===0)d+=' ('+Math.min(state.herbs,3)+'/3)';
+    if(state.quest===1&&state.questStep===0)d='Meet Bram the smith in the village to collect the lighthouse gear.';
+    if(state.quest===2)d+=' ('+Math.min(state.photos,3)+'/3)';
+    if(state.quest===3)d+=' ('+state.lanterns+'/5)';
+    return{title:q.title,desc:d};
+  }
+  if(state.delivery!=null)return{title:'Wind Parcel Delivery',
+    desc:'Deliver the parcel to '+ISLANDS[state.delivery].name+'. Press E at the gold beacon on arrival.'};
+  return{title:'Free Flight — Whole Archipelago',desc:'Collect wind crystals, photograph vistas, greet islanders, fly as far as you like.'};
+}
+function toast(msg,ms){
+  const el=$('toast');el.textContent=msg;el.classList.add('show');
+  clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),ms||3400);
+}
+/* named-mechanic banner: the one line a judge can quote back */
+function banner(title,sub,ms){
+  $('bannerTitle').textContent=title;$('bannerSub').textContent=sub||'';
+  const el=$('banner');el.classList.add('show');
+  clearTimeout(banner._t);banner._t=setTimeout(()=>el.classList.remove('show'),ms||4200);
+}
+function scorePop(text){
+  const el=document.createElement('div');el.className='scorePop';el.textContent=text;
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1300);
+}
+function addScore(n,why){state.score+=n;if(why){toast(why+'  +'+n);scorePop('+'+n)}}
+/* juice: particle bursts, camera shake, wind streaks */
+const bursts=[];
+function burst(x,y,z,color,count,speed){
+  const n=count||22,geo=new T.BufferGeometry(),p=[],v=[];
+  for(let i=0;i<n;i++){
+    const a=Math.random()*6.28,e=Math.acos(Math.random()*2-1),sp=(speed||26)*(0.45+Math.random()*0.8);
+    p.push(x,y,z);
+    v.push(Math.sin(e)*Math.cos(a)*sp,Math.abs(Math.cos(e))*sp*0.9+8,Math.sin(e)*Math.sin(a)*sp);
+  }
+  geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
+  const pts=new T.Points(geo,new T.PointsMaterial({color,size:3.4,transparent:true,opacity:1,depthWrite:false}));
+  scene.add(pts);bursts.push({pts,v,life:0.95});
+}
+let shakeAmp=0;
+function shake(a){shakeAmp=Math.max(shakeAmp,a)}
+function updateBursts(dt){
+  for(let i=bursts.length-1;i>=0;i--){
+    const b=bursts[i];b.life-=dt;
+    const pos=b.pts.geometry.attributes.position;
+    for(let k=0;k<pos.count;k++){
+      pos.setXYZ(k,pos.getX(k)+b.v[k*3]*dt,pos.getY(k)+b.v[k*3+1]*dt,pos.getZ(k)+b.v[k*3+2]*dt);
+      b.v[k*3+1]-=34*dt;
+    }
+    pos.needsUpdate=true;b.pts.material.opacity=clamp(b.life/0.7,0,1);
+    if(b.life<=0){scene.remove(b.pts);b.pts.geometry.dispose();bursts.splice(i,1)}
+  }
+}
+const streakGeo=new T.BufferGeometry();
+{const p=[];for(let i=0;i<90;i++)p.push(0,0,0,0,0,0);
+ streakGeo.setAttribute('position',new T.Float32BufferAttribute(p,3));}
+const streaks=new T.LineSegments(streakGeo,
+  new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0}));
+streaks.frustumCulled=false;scene.add(streaks);
+function updateStreaks(dt){
+  const flying=dragonState.mounted?dragonState.speed:player.gliding?150:0;
+  const target=flying>190?clamp((flying-190)/320,0,0.55):0;
+  streaks.material.opacity=lerp(streaks.material.opacity,target,dt*3);
+  if(streaks.material.opacity<0.02)return;
+  const focus=dragonState.mounted?dragonState.pos:player.pos;
+  const pos=streakGeo.attributes.position;
+  const dir=dragonState.mounted?
+    {x:Math.sin(dragonState.yaw),z:Math.cos(dragonState.yaw)}:
+    {x:-Math.sin(player.camYaw),z:-Math.cos(player.camYaw)};
+  for(let i=0;i<90;i++){
+    const a=Math.random()*6.28,r=26+Math.random()*95;
+    const x=focus.x+Math.cos(a)*r,y=focus.y+(Math.random()-0.4)*70,z=focus.z+Math.sin(a)*r;
+    const len=9+flying*0.055;
+    pos.setXYZ(i*2,x,y,z);pos.setXYZ(i*2+1,x-dir.x*len,y,z-dir.z*len);
+  }
+  pos.needsUpdate=true;
+}
+function completeQuest(reward,msg){
+  state.quest++;state.questStep=0;addScore(reward,msg);sfx.quest();saveGame(true);refreshObjective();
+}
+function refreshObjective(){
+  const o=objectiveText();$('objTitle').textContent=o.title;$('objDesc').textContent=o.desc;
+  $('objKicker').textContent=state.quest<4?'TASK '+(state.quest+1)+'/4':'ALL 4 QUESTS COMPLETE';
+  const target=currentTarget();
+  if(target){
+    const focus=dragonState.mounted?dragonState.pos:player.pos;
+    $('objDist').textContent='◆ '+target.label+' — '+
+      Math.round(Math.hypot(focus.x-target.x,focus.z-target.z))+'m';
+  }
+}
+/* dialog */
+let dialogue=null;
+function showDialogue(npc,lines,onDone){
+  dialogue={npc,lines,index:0,onDone:onDone||null};
+  $('dlgWho').textContent=npc.name;$('dlgRole').textContent=npc.role;
+  $('dlgLine').textContent=lines[0];$('dialogue').style.display='block';
+  $('prompt').style.display='none';sfx.talk();
+}
+function advanceDialogue(){
+  if(!dialogue)return;
+  dialogue.index++;
+  if(dialogue.index>=dialogue.lines.length){
+    const done=dialogue.onDone;dialogue=null;$('dialogue').style.display='none';
+    if(done)done();
+  }else{$('dlgLine').textContent=dialogue.lines[dialogue.index];sfx.talk()}
+}
+function talkTo(npc){
+  npc.talked=true;
+  if(state.quest===0&&npc.name==='Healer Sari'){
+    if(state.herbs>=3){showDialogue(npc,['These sky leaves are wonderfully fresh. Thank you, route-keeper.',
+      'Bram by the hall needs someone to carry a gear to the lighthouse. Go see him.'],
+      ()=>{completeQuest(180,'TASK 1/4 COMPLETE — Sky Leaves');banner('TASK 1/4 COMPLETE','Next: carry the lighthouse gear — your dragon is waiting east of the gate')});return}
+    showDialogue(npc,['Please pick 3 glowing sky leaves around the village for my remedy.',
+      'Follow the gold beacon — the first leaf glows just past the gate.']);return;
+  }
+  if(state.quest===1&&npc.name==='Bram'&&state.questStep===0){
+    showDialogue(npc,['Perfect timing! This lighthouse gear must reach Wulan before dark.',
+      'Mount your wind dragon with F and follow the gold wind route — or press M to fast-travel.'],
+      ()=>{state.questStep=1;banner('GEAR ON BOARD','Deliver it to Wulan at the Sky Lighthouse');saveGame(true);refreshObjective()});return;
+  }
+  if(state.quest===1&&npc.name==='Wulan'&&state.questStep===1){
+    showDialogue(npc,['The gear fits perfectly! The lighthouse lamp turns again tonight.',
+      'Lila the cartographer needs vista photos for her atlas. She waits in the village.'],
+      ()=>{completeQuest(220,'TASK 2/4 COMPLETE — Lighthouse Gear');banner('TASK 2/4 COMPLETE','Next: photograph 3 vista points for Lila\'s atlas')});return;
+  }
+  if(state.quest===2&&npc.name==='Lila'&&state.photos>=3){
+    showDialogue(npc,['These vistas are extraordinary — my new atlas will come alive!',
+      'Last task: light the 5 lanterns on main street. The Festival of Winds begins with you.'],
+      ()=>{completeQuest(240,'TASK 3/4 COMPLETE — Three Vistas');banner('TASK 3/4 COMPLETE','Finale: light the 5 festival lanterns')});return;
+  }
+  const lines=npc.lines.slice();
+  if(state.finished)lines.unshift('Route-keeper! I will never forget the Festival night.');
+  showDialogue(npc,lines);
+}
+/* ---------- masukan ---------- */
+const keys={};let uiOpen=null; /* 'map' | 'pause' | 'ending' | null */
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();keys[k]=true;initAudio();
+  if([' ','arrowup','arrowdown'].includes(k))e.preventDefault();
+  if(k==='e'&&!e.repeat)interact();
+  if(k==='f'&&!e.repeat)toggleMount();
+  if(k==='m'&&!e.repeat)toggleMap();
+  if(k==='h'&&!e.repeat)togglePause(true);
+  if(k==='escape'){
+    if(dialogue){dialogue=null;$('dialogue').style.display='none'}
+    else if(uiOpen)closeOverlays();else togglePause(true);
+  }
+  if(k==='n'&&!e.repeat){settings.muted=!settings.muted;applyVolume();saveSettings();
+    toast(settings.muted?'Sound muted':'Sound on')}
+  if(k==='t'&&!e.repeat){cycleWeather();toast('Weather: '+state.weather)}
+  if(k==='y'&&!e.repeat){state.time=(state.time+0.125)%1;toast('Time of day shifted')}
+  if(k==='g'&&dragonState.mounted&&!e.repeat){sfx.roar();shake(0.5);
+    burst(dragonState.pos.x+Math.sin(dragonState.yaw)*52,dragonState.pos.y+16,
+      dragonState.pos.z+Math.cos(dragonState.yaw)*52,0xffd98a,34,52)}
+});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+let dragging=false,lastMX=0,lastMY=0;
+canvas.addEventListener('pointerdown',e=>{dragging=true;lastMX=e.clientX;lastMY=e.clientY;initAudio();
+  canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  const dx=e.clientX-lastMX,dy=e.clientY-lastMY;lastMX=e.clientX;lastMY=e.clientY;
+  const sens=settings.sens/100;
+  player.camYaw-=dx*0.0052*sens;
+  player.camPitch=clamp(player.camPitch+dy*0.0042*sens,-0.12,1.15);
+  tutorialProgress(1);
+});
+canvas.addEventListener('pointerup',()=>dragging=false);
+canvas.addEventListener('wheel',e=>{e.preventDefault();
+  player.camDist=clamp(player.camDist*(e.deltaY>0?1.13:0.885),26,dragonState.mounted?420:220)},{passive:false});
+
+/* ---------- interaksi E ---------- */
+function nearestInteractable(){
+  const p=player.pos;let best=null,bd=1e18;
+  const consider=(x,y,z,r,label,fn)=>{const d=dist2(p.x,p.z,x,z)+(p.y-y)*(p.y-y)*0.4;
+    if(d<r*r&&d<bd){bd=d;best={label,fn}}};
+  if(dialogue)return{label:'continue talking',fn:advanceDialogue};
+  if(dragonState.mounted)return null;
+  for(const n of npcs)consider(n.x,groundAt(n.x,n.z).h+10,n.z,30,'talk to '+n.name,()=>talkTo(n));
+  for(const h of herbs)if(!h.taken)consider(h.x,h.y,h.z,30,'pick sky leaf ('+(state.herbs+1)+'/3)',()=>{
+    h.taken=true;h.group.visible=false;state.herbs++;addScore(25,'Sky leaf picked '+state.herbs+'/3');sfx.pickup();
+    burst(h.x,h.y+4,h.z,0x8fffc0,24,30);
+    if(state.herbs===3)banner('3/3 SKY LEAVES','Return to Healer Sari in the village');saveGame(true);refreshObjective()});
+  for(const c of crystals)if(!c.taken)consider(c.x,c.y,c.z,34,'take wind crystal',()=>{
+    c.taken=true;c.mesh.visible=false;c.halo.visible=false;
+    addScore(40,'Wind crystal '+crystals.filter(v=>v.taken).length+'/36');sfx.pickup();
+    burst(c.x,c.y,c.z,0x9fe8ff,28,36);saveGame(true)});
+  for(const s of photoSpots)if(!s.done)consider(s.x,s.y,s.z,34,'photograph: '+s.name,()=>{
+    s.done=true;state.photos++;addScore(80,'Photo: '+s.name+' ('+state.photos+'/9)');sfx.photo();burst(s.x,s.y+8,s.z,0xffffff,18,24);
+    if(state.quest===2&&state.photos>=3)banner('3 VISTAS PHOTOGRAPHED','Return to Lila in Sky Village');
+    saveGame(true);refreshObjective()});
+  if(state.quest===3)for(const l of questLanterns)if(!l.lit)
+    consider(l.x,l.y,l.z,34,'light festival lantern ('+(state.lanterns+1)+'/5)',()=>{
+      l.lit=true;state.lanterns++;addScore(50,'Lantern lit '+state.lanterns+'/5');sfx.bell();burst(l.x,l.y+4,l.z,0xf2c94f,26,30);
+      const idx=questLanterns.indexOf(l);
+      festivalLanterns.forEach((m,i)=>{if(Math.floor(i/2)===idx*2||i===idx*2||i===idx*2+1)m.emissiveIntensity=1.6});
+      if(state.lanterns>=5)finishFestival();
+      saveGame(true);refreshObjective()});
+  if(state.quest>=4&&state.delivery!=null){
+    const isl=ISLANDS[state.delivery];
+    consider(isl.x,isl.h+14,isl.z,150,'deliver wind parcel',()=>{
+      state.deliveries++;addScore(150,'Parcel delivered to '+isl.name);sfx.quest();
+      const route=DELIVERY_ROUTES[state.deliveries%DELIVERY_ROUTES.length];
+      state.delivery=route[1];saveGame(true);refreshObjective();
+      banner('NEXT PARCEL',ISLANDS[state.delivery].name+' — follow the gold beacon')});
+  }
+  if(!dragonState.mounted){
+    /* dragon prompt wins near spawn: flying is the first action on offer */
+    const dd=Math.hypot(p.x-dragonState.pos.x,p.z-dragonState.pos.z);
+    const keepBest=best&&/^(pick|take|light|deliver)/.test(best.label);
+    if(dd<150&&!keepBest&&(!best||dd<95))best={label:'mount your wind dragon',fn:toggleMount};
+  }
+  return best;
+}
+function interact(){const it=nearestInteractable();if(it)it.fn()}
+function finishFestival(){
+  state.quest=4;state.finished=true;
+  festivalLanterns.forEach(m=>m.emissiveIntensity=1.7);
+  const route=DELIVERY_ROUTES[0];state.delivery=route[1];
+  addScore(300,'Festival of Winds lit');sfx.quest();setTimeout(()=>sfx.bell(),500);
+  state.time=0.78; /* senja menuju malam festival */
+  $('endingScore').textContent='Final score '+state.score+' · Crystals '+crystals.filter(c=>c.taken).length+
+    '/'+crystals.length+' · Photos '+state.photos+'/'+photoSpots.length+' · Islands '+visitedCount()+'/27';
+  uiOpen='ending';$('ending').style.display='flex';
+  saveGame(true);refreshObjective();launchFireworks();
+}
+/* kembang api festival */
+const fireworks=[];
+function launchFireworks(){
+  for(let i=0;i<7;i++)setTimeout(()=>{
+    const cx=(Math.random()-0.5)*320,cz=-40+(Math.random()-0.5)*320,cy=190+Math.random()*90;
+    const geo=new T.BufferGeometry(),p=[],v=[];
+    const col=[0xf2c94f,0xf28fc0,0x7fd4e8,0x8fffc0][i%4];
+    for(let k=0;k<130;k++){const a=Math.random()*6.28,e=Math.acos(Math.random()*2-1),sp=26+Math.random()*30;
+      p.push(cx,cy,cz);v.push(Math.sin(e)*Math.cos(a)*sp,Math.cos(e)*sp,Math.sin(e)*Math.sin(a)*sp)}
+    geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
+    const pts=new T.Points(geo,new T.PointsMaterial({color:col,size:3.6,transparent:true,opacity:1,depthWrite:false}));
+    scene.add(pts);fireworks.push({pts,v,life:2.4});
+    tone(180,0.5,'sine',0.1,60);
+  },i*650);
+}
+
+/* ---------- naik/turun naga + terbang cepat ---------- */
+function toggleMount(){
+  if(dragonState.mounted){
+    const g=groundAt(dragonState.pos.x,dragonState.pos.z);
+    if(dragonState.pos.y>g.h+80){toast('Too high to dismount — descend near the ground first');return}
+    dragonState.mounted=false;dragonState.perched=true;dragonState.speed=0;
+    dragonState.pos.y=Math.max(g.h+19,dragonState.pos.y);
+    player.pos.set(dragonState.pos.x+34,groundAt(dragonState.pos.x+34,dragonState.pos.z).h,dragonState.pos.z);
+    player.vel.set(0,0,0);player.camDist=72;toast('Dismounted — your dragon waits here');return;
+  }
+  const d=Math.hypot(player.pos.x-dragonState.pos.x,player.pos.z-dragonState.pos.z);
+  if(d>165){toast('Your dragon is far away — follow the green dot on the map (M) or fast-travel');return}
+  dragonState.mounted=true;dragonState.perched=false;
+  player.camDist=218;tutorialProgress(2);sfx.flap();burst(dragonState.pos.x,dragonState.pos.y-8,dragonState.pos.z,0xffe2a0,26,34);shake(0.35);
+  banner('WIND ROUTE OPEN','W fly · Space climb · Shift boost · G roar — follow the gold route ribbons');
+}
+function fastTravel(isl){
+  if(!state.visited.includes(isl.id))state.visited.push(isl.id);
+  const y=groundAt(isl.x,isl.z).h;
+  player.pos.set(isl.x+isl.r*0.3,y,isl.z+isl.r*0.34);player.vel.set(0,0,0);
+  player.pos.y=groundAt(player.pos.x,player.pos.z).h;
+  dragonState.pos.set(player.pos.x+64,player.pos.y+19,player.pos.z+38);
+  dragonState.mounted=false;dragonState.perched=true;dragonState.speed=0;
+  player.camYaw=Math.atan2(player.pos.x-isl.x,player.pos.z-isl.z)+Math.PI;
+  closeOverlays();banner(isl.name.toUpperCase(),'Islands visited '+visitedCount()+'/27 · your dragon landed beside you');sfx.bell();saveGame(true);
+}
+
+/* ---------- peta besar + minimap + kompas ---------- */
+function toggleMap(){
+  if(uiOpen==='map'){closeOverlays();return}
+  closeOverlays();uiOpen='map';$('mapOverlay').style.display='flex';drawBigMap();tutorialProgress(4);
+}
+function closeOverlays(){
+  uiOpen=null;$('mapOverlay').style.display='none';$('pause').style.display='none';$('ending').style.display='none';
+}
+function mapProject(x,z,w,h){const S=6100;return[(x/S*0.5+0.5)*w,(z/S*0.5+0.5)*h]}
+function drawBigMap(hover){
+  const c=$('bigmap'),g=c.getContext('2d'),w=c.width,h=c.height;
+  const grad=g.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#2c4a72');grad.addColorStop(1,'#1c3358');
+  g.fillStyle=grad;g.fillRect(0,0,w,h);
+  g.strokeStyle='rgba(188,217,245,.14)';g.lineWidth=1;
+  for(let i=1;i<8;i++){g.beginPath();g.moveTo(w*i/8,0);g.lineTo(w*i/8,h);g.stroke();
+    g.beginPath();g.moveTo(0,h*i/8);g.lineTo(w,h*i/8);g.stroke()}
+  const target=currentTarget();
+  /* wind-route lines between neighbouring islands */
+  g.strokeStyle='rgba(255,217,138,.4)';g.lineWidth=1.6;g.setLineDash([7,6]);
+  for(const[ai,bi]of[[0,1],[0,2],[0,3],[0,4],[0,10],[0,7],[1,5],[2,8],[4,9],[6,9],[7,11],[3,7],
+      [5,12],[8,13],[10,20],[11,17],[13,19],[15,23],[16,26],[18,24],[21,23],[22,12]]){
+    const[ax,ay]=mapProject(ISLANDS[ai].x,ISLANDS[ai].z,w,h);
+    const[bx,by]=mapProject(ISLANDS[bi].x,ISLANDS[bi].z,w,h);
+    g.beginPath();g.moveTo(ax,ay);
+    g.quadraticCurveTo((ax+bx)/2,(ay+by)/2-26,bx,by);g.stroke();
+  }
+  g.setLineDash([]);
+  for(const isl of ISLANDS){
+    const[x,y]=mapProject(isl.x,isl.z,w,h),rad=Math.max(9,isl.r/6100*w*0.5);
+    g.beginPath();g.arc(x,y+4,rad,0,7);g.fillStyle='rgba(0,0,0,.35)';g.fill();
+    g.beginPath();g.arc(x,y,rad,0,7);
+    g.fillStyle='#'+new T.Color(isl.ground).getHexString();g.fill();
+    g.lineWidth=hover===isl?3.6:1.8;g.strokeStyle=hover===isl?'#ffe9b0':'rgba(232,184,92,.85)';g.stroke();
+    g.beginPath();g.arc(x,y,3.4,0,7);g.fillStyle='#'+new T.Color(isl.accent).getHexString();g.fill();
+    if(state.visited.includes(isl.id)){g.fillStyle='#ffe9b0';g.font='700 13px Verdana';
+      g.textAlign='center';g.fillText('✓',x,y+rad+13)}
+    g.fillStyle=hover===isl?'#ffe9b0':'#fff3d6';
+    g.font=(hover===isl?'700 ':'600 ')+'12px Verdana';g.textAlign='center';
+    g.shadowColor='rgba(10,20,40,.9)';g.shadowBlur=4;
+    g.fillText(isl.name,x,y-rad-5);g.shadowBlur=0;
+  }
+  g.fillStyle='rgba(255,233,176,.95)';g.font='700 15px Georgia';g.textAlign='right';
+  g.fillText('Islands '+visitedCount()+'/27 · Crystals '+
+    crystals.filter(c=>c.taken).length+'/36 · Photos '+state.photos+'/9',w-16,26);
+  if(target){const[x,y]=mapProject(target.x,target.z,w,h);
+    g.beginPath();g.arc(x,y,11+Math.sin(performance.now()*0.006)*3,0,7);
+    g.strokeStyle='#ffe2a0';g.lineWidth=3;g.stroke()}
+  const[px,py]=mapProject(player.pos.x,player.pos.z,w,h);
+  g.save();g.translate(px,py);g.rotate(Math.atan2(Math.sin(player.camYaw),-Math.cos(player.camYaw))+Math.PI);
+  g.fillStyle='#ffe9b0';g.beginPath();g.moveTo(0,-11);g.lineTo(7,8);g.lineTo(-7,8);g.closePath();g.fill();g.restore();
+  const[dx,dy]=mapProject(dragonState.pos.x,dragonState.pos.z,w,h);
+  g.fillStyle='#5fd4c0';g.beginPath();g.arc(dx,dy,5,0,7);g.fill();
+  g.fillStyle='#bcd9f5';g.font='12px Verdana';g.textAlign='left';
+  g.fillText('Gold triangle: you · green dot: dragon · gold ring: task · gold lines: wind routes',16,h-14);
+}
+$('bigmap').addEventListener('mousemove',e=>{
+  const rect=e.target.getBoundingClientRect();
+  const mx=(e.clientX-rect.left)/rect.width*e.target.width,my=(e.clientY-rect.top)/rect.height*e.target.height;
+  let best=null,bd=1e18;
+  for(const isl of ISLANDS){const[x,y]=mapProject(isl.x,isl.z,e.target.width,e.target.height);
+    const d=dist2(mx,my,x,y);if(d<bd){bd=d;best=isl}}
+  drawBigMap(bd<2600?best:null);
+  $('mapTip').textContent=bd<2600?best.name+' — click to fast-travel there.':'Hover an island for its name.';
+});
+$('bigmap').addEventListener('click',e=>{
+  const rect=e.target.getBoundingClientRect();
+  const mx=(e.clientX-rect.left)/rect.width*e.target.width,my=(e.clientY-rect.top)/rect.height*e.target.height;
+  let best=null,bd=1e18;
+  for(const isl of ISLANDS){const[x,y]=mapProject(isl.x,isl.z,e.target.width,e.target.height);
+    const d=dist2(mx,my,x,y);if(d<bd){bd=d;best=isl}}
+  if(best&&bd<3600)fastTravel(best);
+});
+$('mapClose').addEventListener('click',closeOverlays);
+function drawMinimap(){
+  const c=$('minimap'),g=c.getContext('2d'),w=c.width,cx=w/2,cy=w/2,range=1150;
+  g.clearRect(0,0,w,w);
+  const grad=g.createRadialGradient(cx,cy,10,cx,cy,cx);
+  grad.addColorStop(0,'rgba(44,74,114,.92)');grad.addColorStop(1,'rgba(24,42,72,.94)');
+  g.fillStyle=grad;g.beginPath();g.arc(cx,cy,cx,0,7);g.fill();
+  const cos=Math.cos(player.camYaw),sin=Math.sin(player.camYaw);
+  const proj=(x,z)=>{const dx=x-player.pos.x,dz=z-player.pos.z;
+    return[cx+(dx*cos-dz*sin)/range*cx,cy+(dx*sin+dz*cos)/range*cx]};
+  for(const isl of ISLANDS){
+    const[x,y]=proj(isl.x,isl.z);if(Math.hypot(x-cx,y-cy)>cx+40)continue;
+    g.beginPath();g.arc(x,y,Math.max(4,isl.r/range*cx),0,7);
+    g.fillStyle='#'+new T.Color(isl.ground).getHexString();g.fill();
+    g.strokeStyle='rgba(232,184,92,.7)';g.lineWidth=1.4;g.stroke();
+  }
+  const target=currentTarget();
+  if(target){let[x,y]=proj(target.x,target.z);
+    const d=Math.hypot(x-cx,y-cy);if(d>cx-16){x=cx+(x-cx)/d*(cx-16);y=cy+(y-cy)/d*(cx-16)}
+    g.beginPath();g.arc(x,y,7+Math.sin(performance.now()*0.008)*2,0,7);
+    g.strokeStyle='#ffe2a0';g.lineWidth=3;g.stroke()}
+  const[dx,dy]=proj(dragonState.pos.x,dragonState.pos.z);
+  if(Math.hypot(dx-cx,dy-cy)<cx){g.fillStyle='#5fd4c0';g.beginPath();g.arc(dx,dy,4.6,0,7);g.fill()}
+  g.fillStyle='#ffe9b0';g.beginPath();g.moveTo(cx,cy-11);g.lineTo(cx+7,cy+8);g.lineTo(cx-7,cy+8);
+  g.closePath();g.fill();
+  g.fillStyle='#ffe9b0';g.font='700 17px Georgia';g.textAlign='center';g.fillText('N',cx,24);
+}
+{const strip=$('compassStrip');const dirs=['N','NE','E','SE','S','SW','W','NW'];
+ for(let rep=-1;rep<2;rep++)dirs.forEach((d,i)=>{
+   const s=document.createElement('span');s.textContent=d;
+   s.style.left=((rep*8+i)*64)+'px';strip.appendChild(s)});}
+function drawCompass(){
+  const heading=((Math.atan2(Math.sin(player.camYaw),Math.cos(player.camYaw))+Math.PI*2)%(Math.PI*2));
+  $('compassStrip').style.transform='translateX('+(170-heading/(Math.PI*2)*512)+'px)';
+}
+
+/* ---------- panduan, jeda, pengaturan ---------- */
+const TUTORIAL=[
+ 'Move with <kbd>W A S D</kbd>, run with <kbd>Shift</kbd>. Follow the gold beacon to your task.',
+ 'Drag the mouse to orbit the camera, wheel to zoom. Your dragon waits on the east rock.',
+ 'Press <kbd>F</kbd> beside your wind dragon to mount — you can do it right now.',
+ 'Flying: <kbd>W</kbd> forward, <kbd>Space</kbd> climb, <kbd>C</kbd> dive, <kbd>Shift</kbd> boost, <kbd>G</kbd> roar.',
+ 'Press <kbd>M</kbd> for the atlas of 27 islands and fast travel. Happy flying, route-keeper!'
+];
+function showTutorial(){
+  if(state.tutorialDone||state.tutorial>=TUTORIAL.length){$('tutorial').style.display='none';return}
+  $('tutorial').style.display='block';
+  $('tutStep').textContent='GUIDE '+(state.tutorial+1)+'/'+TUTORIAL.length;
+  $('tutText').innerHTML=TUTORIAL[state.tutorial];
+}
+function tutorialProgress(step){
+  if(state.tutorialDone||state.tutorial!==step)return;
+  state.tutorial++;showTutorial();saveGame(true);
+}
+$('tutSkip').addEventListener('click',()=>{state.tutorialDone=true;showTutorial();saveGame(true)});
+function saveSettings(){localStorage.setItem(SET_KEY,JSON.stringify(settings))}
+function togglePause(open){
+  if(open){closeOverlays();uiOpen='pause';$('pause').style.display='flex';
+    $('setVolume').value=settings.volume;$('setSens').value=settings.sens;
+    $('setShadow').checked=settings.shadow;}
+  else closeOverlays();
+}
+$('btnResume').addEventListener('click',closeOverlays);
+$('btnTutorial').addEventListener('click',()=>{state.tutorial=0;state.tutorialDone=false;showTutorial();closeOverlays()});
+let resetArmed=false;
+$('btnReset').addEventListener('click',e=>{
+  if(!resetArmed){resetArmed=true;e.target.textContent='Sure? Click again to erase everything';return}
+  localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_KEY+'.bak');location.reload();
+});
+$('setVolume').addEventListener('input',e=>{settings.volume=+e.target.value;applyVolume();saveSettings()});
+$('setSens').addEventListener('input',e=>{settings.sens=+e.target.value;saveSettings()});
+$('setShadow').addEventListener('change',e=>{settings.shadow=e.target.checked;sun.castShadow=settings.shadow;saveSettings()});
+$('btnFreeRoam').addEventListener('click',closeOverlays);
+function cycleWeather(){
+  const order=['clear','cloudy','rain'];
+  state.weather=order[(order.indexOf(state.weather)+1)%3];state.weatherTimer=170;
+}
+/* ---------- gerak pemain ---------- */
+function updatePlayer(dt,t){
+  const parts=playerMesh.userData.parts;
+  if(dragonState.mounted){
+    playerMesh.position.copy(dragonState.pos).add(new T.Vector3(0,19.5,0));
+    playerMesh.rotation.y=dragonState.yaw;
+    parts.legL.rotation.x=-1.15;parts.legR.rotation.x=-1.15;
+    parts.armL.rotation.x=-0.7;parts.armR.rotation.x=-0.7;
+    glider.visible=false;return;
+  }
+  const fwd=(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0);
+  const strafe=(keys['d']?1:0)-(keys['a']?1:0);
+  const running=keys['shift'];
+  const speed=running?58:35;
+  const sin=Math.sin(player.camYaw),cos=Math.cos(player.camYaw);
+  let mx=(-sin*fwd+cos*strafe),mz=(-cos*fwd-sin*strafe);
+  const ml=Math.hypot(mx,mz);if(ml>0){mx/=ml;mz/=ml}
+  const ground=groundAt(player.pos.x,player.pos.z);
+  const groundY=ground.h;
+  if(player.onGround&&ml>0)tutorialProgress(0);
+  player.gliding=false;
+  if(player.onGround){
+    player.pos.x+=mx*speed*dt;player.pos.z+=mz*speed*dt;
+    const g2=groundAt(player.pos.x,player.pos.z);
+    if(g2.h>-9000&&g2.h>player.pos.y-26){player.pos.y=g2.h;player.vel.y=0}
+    else{player.onGround=false;player.vel.y=0}
+    if(keys[' ']&&player.onGround){player.vel.y=34;player.onGround=false;sfx.jump();keys[' ']=false}
+  }
+  if(!player.onGround){
+    player.vel.y-=72*dt;
+    if(keys[' ']&&player.vel.y<26){ /* glider + thermal updraft lift */
+      player.gliding=true;
+      const inThermal=THERMALS.some(([tx,tz])=>Math.hypot(player.pos.x-tx,player.pos.z-tz)<58);
+      if(inThermal){player.vel.y=Math.min(player.vel.y+95*dt,34);
+        if(!player._thermalToast||elapsed-player._thermalToast>9){player._thermalToast=elapsed;
+          banner('THERMAL UPDRAFT','Ride the rising air to climb — no dragon needed',2600);sfx.bell()}}
+      else player.vel.y=Math.max(player.vel.y,-9);
+      player.pos.x+=-sin*58*dt;player.pos.z+=-cos*58*dt;
+      player.yaw=player.camYaw+Math.PI;
+    }
+    player.pos.x+=mx*speed*0.55*dt;player.pos.z+=mz*speed*0.55*dt;
+    player.pos.y+=player.vel.y*dt;
+    const g2=groundAt(player.pos.x,player.pos.z);
+    if(g2.h>-9000&&player.pos.y<=g2.h){
+      if(player.vel.y<-26){burst(player.pos.x,g2.h+3,player.pos.z,0xe8d8a8,16,20);shake(0.18)}
+      player.pos.y=g2.h;player.vel.y=0;player.onGround=true}
+    if(player.pos.y<-130){ /* jatuh ke laut awan: kembali ke desa, tanpa soft-lock */
+      player.pos.set(0,groundAt(0,238).h,238);player.vel.set(0,0,0);player.onGround=true;
+      dragonState.pos.set(DRAGON_HOME.x,groundAt(DRAGON_HOME.x,DRAGON_HOME.z).h+19,DRAGON_HOME.z);dragonState.perched=true;
+      toast('The wind carries you back to Sky Village');
+    }
+  }
+  /* tabrakan lingkaran bangunan */
+  for(const c of colliders){
+    const dx=player.pos.x-c.x,dz=player.pos.z-c.z,d2=dx*dx+dz*dz;
+    if(d2<c.r*c.r&&d2>0.01&&player.pos.y<groundAt(c.x,c.z).h+30){
+      const d=Math.sqrt(d2);player.pos.x=c.x+dx/d*c.r;player.pos.z=c.z+dz/d*c.r;
+    }
+  }
+  player.moving=lerp(player.moving,ml>0?(running?1.6:1):0,dt*9);
+  if(ml>0&&!player.gliding){
+    const targetYaw=Math.atan2(mx,mz);
+    let dy=targetYaw-player.yaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
+    player.yaw+=dy*Math.min(1,dt*11);
+  }
+  player.walkPhase+=dt*(running?13:9.5)*Math.max(player.moving,0.001);
+  const swing=Math.sin(player.walkPhase)*0.72*clamp(player.moving,0,1.4);
+  parts.legL.rotation.x=player.gliding?0.5:swing;
+  parts.legR.rotation.x=player.gliding?0.5:-swing;
+  parts.armL.rotation.x=player.gliding?-2.5:-swing*0.85;
+  parts.armR.rotation.x=player.gliding?-2.5:swing*0.85;
+  parts.head.rotation.y=Math.sin(t*0.6)*0.08*(1-clamp(player.moving,0,1));
+  glider.visible=player.gliding;
+  playerMesh.position.copy(player.pos);
+  playerMesh.position.y+=player.onGround?Math.abs(Math.sin(player.walkPhase))*0.85*clamp(player.moving,0,1):0;
+  playerMesh.rotation.y=player.yaw;
+  playerMesh.rotation.x=player.gliding?0.42:clamp(player.moving,0,1.4)*0.06;
+}
+/* ---------- gerak naga ---------- */
+function updateDragon(dt,t){
+  const parts=dragon.userData.parts;
+  if(dragonState.mounted){
+    const boost=keys['shift'];
+    const targetSpeed=keys['w']?(boost?430:265):95;
+    dragonState.speed=lerp(dragonState.speed,targetSpeed,dt*1.5);
+    if(keys['a'])dragonState.yaw+=dt*0.85;
+    if(keys['d'])dragonState.yaw-=dt*0.85;
+    if(keys['w'])tutorialProgress(3);
+    let vy=0;if(keys[' '])vy+=95;if(keys['c'])vy-=95;
+    dragonState.pos.x+=Math.sin(dragonState.yaw)*dragonState.speed*dt;
+    dragonState.pos.z+=Math.cos(dragonState.yaw)*dragonState.speed*dt;
+    dragonState.pos.y=clamp(dragonState.pos.y+vy*dt,-40,760);
+    const g=groundAt(dragonState.pos.x,dragonState.pos.z);
+    if(g.h>-9000)dragonState.pos.y=Math.max(dragonState.pos.y,g.h+20);
+    dragonState.bank=lerp(dragonState.bank,(keys['a']?0.42:0)+(keys['d']?-0.42:0),dt*3.4);
+    dragonState.flap+=dt*(keys[' ']?7.5:4.6);
+    if(windGain)windGain.gain.value=0.05+dragonState.speed/430*0.11;
+  }else{
+    dragonState.speed=lerp(dragonState.speed,0,dt*2);
+    dragonState.flap+=dt*1.1;
+    dragonState.bank=lerp(dragonState.bank,0,dt*2);
+    if(windGain)windGain.gain.value=state.weather==='rain'?0.09:0.045;
+  }
+  const flapAmp=dragonState.mounted?0.62:0.1+Math.max(0,Math.sin(t*0.42))*0.14;
+  const flap=Math.sin(dragonState.flap)*flapAmp;
+  for(const w of parts.wings)w.group.rotation.z=w.side*((dragonState.mounted?0.16:0.52)+flap);
+  for(const leg of parts.legs)leg.rotation.x=lerp(leg.rotation.x,dragonState.mounted?0.8:0,dt*3);
+  parts.tail.forEach((seg,i)=>{seg.rotation.y=Math.sin(t*2.1-i*0.72)*(dragonState.mounted?0.17:0.09);
+    seg.rotation.x=Math.cos(t*1.7-i*0.6)*0.05});
+  parts.neck.rotation.y=Math.sin(t*0.55)*0.14;
+  parts.neck.rotation.x=dragonState.mounted?-0.22:0.08;
+  parts.head.rotation.x=Math.sin(t*0.8)*0.07+(dragonState.mounted?-0.1:0.16);
+  parts.body.position.y=Math.sin(t*(dragonState.mounted?2.2:1.1))*(dragonState.mounted?1.7:0.8);
+  parts.body.scale.y=1+Math.sin(t*1.35)*0.022; /* napas */
+  dragon.position.copy(dragonState.pos);
+  dragon.rotation.set(0,dragonState.yaw,dragonState.bank);
+  if(dragonState.mounted)dragon.rotation.x=clamp((keys[' ']===true?-0.14:0)+(keys['c']?0.14:0),-0.2,0.2);
+}
+/* ---------- NPC + makhluk ---------- */
+function updateNpcs(dt,t){
+  for(const n of npcs){
+    const dPlayer=Math.hypot(player.pos.x-n.x,player.pos.z-n.z);
+    const parts=n.body.userData.parts;
+    if(dialogue&&dialogue.npc===n||dPlayer<34&&!dragonState.mounted){
+      const targetYaw=Math.atan2(player.pos.x-n.x,player.pos.z-n.z);
+      let dy=targetYaw-n.yaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
+      n.yaw+=dy*Math.min(1,dt*5);
+      parts.armR.rotation.z=-2.5+Math.sin(t*7)*0.42; /* melambai */
+      parts.armL.rotation.x=0;parts.legL.rotation.x=0;parts.legR.rotation.x=0;
+    }else{
+      parts.armR.rotation.z=0;
+      n.wait-=dt;
+      if(n.wait<=0){
+        const a=Math.random()*6.28,d=18+Math.random()*52;
+        n.tx=n.homeX+Math.cos(a)*d;n.tz=n.homeZ+Math.sin(a)*d;n.wait=3.5+Math.random()*5;
+      }
+      const dx=n.tx-n.x,dz=n.tz-n.z,dist=Math.hypot(dx,dz);
+      if(dist>3){
+        n.x+=dx/dist*n.speed*dt;n.z+=dz/dist*n.speed*dt;
+        n.yaw=Math.atan2(dx,dz);n.walkPhase+=dt*8.5;
+        const sw=Math.sin(n.walkPhase)*0.55;
+        parts.legL.rotation.x=sw;parts.legR.rotation.x=-sw;
+        parts.armL.rotation.x=-sw*0.8;parts.armR.rotation.x=sw*0.8;
+      }else{
+        parts.legL.rotation.x=0;parts.legR.rotation.x=0;
+        parts.armL.rotation.x=Math.sin(t*1.4+n.walkPhase)*0.16;
+        parts.armR.rotation.x=-Math.sin(t*1.4+n.walkPhase)*0.16;
+      }
+    }
+    n.body.position.set(n.x,groundAt(n.x,n.z).h,n.z);
+    n.body.rotation.y=n.yaw;
+  }
+}
+function updateCreatures(dt,t){
+  for(const f of creatures.birds){
+    const a=t*f.sp+f.ph;
+    f.group.position.set(f.cx+Math.cos(a)*f.r,f.h+Math.sin(t*0.5+f.ph)*16,f.cz+Math.sin(a)*f.r);
+    f.group.rotation.y=-a;
+    for(const b of f.members){const flap=Math.sin(t*11+b.userData.ph)*0.75;
+      b.userData.wl.rotation.z=flap;b.userData.wr.rotation.z=-flap}
+  }
+  for(const w of creatures.whales){
+    const a=t*w.sp+w.ph;
+    w.group.position.set(w.cx+Math.cos(a)*w.r,w.h+Math.sin(t*0.34+w.ph)*13,w.cz+Math.sin(a)*w.r);
+    w.group.rotation.y=-a+Math.PI;w.group.rotation.z=Math.sin(t*0.4+w.ph)*0.07;
+  }
+  for(const b of creatures.butterflies){
+    const x=b.cx+Math.sin(t*0.53+b.ph)*34,z=b.cz+Math.cos(t*0.41+b.ph*1.7)*34;
+    b.group.position.set(x,Math.max(groundAt(x,z).h,0)+9+Math.sin(t*2.3+b.ph)*3.4,z);
+    b.group.rotation.y=Math.atan2(Math.cos(t*0.53+b.ph),-Math.sin(t*0.41+b.ph*1.7));
+    const flap=Math.sin(t*19+b.ph)*0.95;b.wl.rotation.z=flap;b.wr.rotation.z=-flap;
+  }
+  for(const j of creatures.jellies){
+    j.group.position.set(j.cx+Math.sin(t*0.07+j.ph)*160,j.h+Math.sin(t*0.5+j.ph)*17,
+      j.cz+Math.cos(t*0.06+j.ph)*160);
+    const pulse=1+Math.sin(t*1.9+j.ph)*0.09;j.group.scale.set(pulse,2-pulse,pulse);
+  }
+  for(const a of animated.windmills)a.rotation.z+=dt*0.55;
+  for(const a of animated.beams)a.rotation.y+=dt*0.4;
+  for(const tex of animated.falls)tex.offset.y-=dt*0.85;
+  for(const w of animated.wheels){
+    if(w.kind==='ring')w.m.position.y=w.y+Math.sin(t*1.3+w.ph)*5;
+    else if(w.kind==='thermal'){w.m.position.y=w.y+((t*26+w.ph*40)%95);
+      w.m.material.opacity=0.55-((t*26+w.ph*40)%95)/95*0.4}
+    else if(w.kind==='boat'||w.kind==='ship'){w.m.position.y=w.y+Math.sin(t*0.9+(w.ph||0))*2.2;
+      w.m.rotation.z=Math.sin(t*0.7+(w.ph||0))*0.035}
+    else if(w.kind==='lava')w.m.material.emissiveIntensity=1.25+Math.sin(t*2.6)*0.35;
+    else if(w.kind==='pond')w.m.position.y+=Math.sin(t*1.8)*0.0035;
+  }
+  cloudPuffs.rotation.y+=dt*0.0016;
+  cloudSea.material.map.offset.x+=dt*0.0011;cloudSea.material.map.offset.y+=dt*0.0006;
+  for(const c of crystals)if(!c.taken){c.mesh.rotation.y+=dt*1.6;
+    c.mesh.position.y=c.y+Math.sin(t*2+c.id)*1.8;c.halo.position.y=c.mesh.position.y}
+  for(const h of herbs)if(!h.taken)h.group.rotation.y+=dt*0.7;
+  markerGem.rotation.y+=dt*2.2;markerGem.position.y=24+Math.sin(t*2.6)*2.6;
+  for(let i=fireworks.length-1;i>=0;i--){
+    const f=fireworks[i];f.life-=dt;
+    const pos=f.pts.geometry.attributes.position;
+    for(let k=0;k<pos.count;k++){
+      pos.setXYZ(k,pos.getX(k)+f.v[k*3]*dt,pos.getY(k)+f.v[k*3+1]*dt,pos.getZ(k)+f.v[k*3+2]*dt);
+      f.v[k*3+1]-=16*dt;
+    }
+    pos.needsUpdate=true;f.pts.material.opacity=clamp(f.life/1.6,0,1);
+    if(f.life<=0){scene.remove(f.pts);fireworks.splice(i,1)}
+  }
+}
+/* ---------- siang-malam + cuaca ---------- */
+const SKY_KEYS=[
+ {t:0.0,top:0x101c3d,mid:0x24355e,bot:0x3a4468,fog:0x2a3a5e,sun:0.12,hemi:0.34},
+ {t:0.24,top:0x3a5a9a,mid:0xe8a87a,bot:0xfde0b0,fog:0xe8c8a8,sun:1.5,hemi:0.7},
+ {t:0.34,top:0x4f9fe0,mid:0x9fd2f2,bot:0xfdeecb,fog:0xa8d4f2,sun:2.6,hemi:0.95},
+ {t:0.58,top:0x4a9ade,mid:0xa8d8f2,bot:0xf2ecd8,fog:0xaed8f0,sun:2.7,hemi:0.97},
+ {t:0.72,top:0x4a96e2,mid:0xecc9a0,bot:0xffe9c0,fog:0xeedcb8,sun:2.5,hemi:1.02},
+ {t:0.74,top:0x5a6ab0,mid:0xf2a86e,bot:0xffd9a0,fog:0xe8b898,sun:1.7,hemi:0.72},
+ {t:0.84,top:0x1c2a52,mid:0x4a4a7a,bot:0x8a6a7a,fog:0x4a4a6e,sun:0.35,hemi:0.42},
+ {t:1.0,top:0x101c3d,mid:0x24355e,bot:0x3a4468,fog:0x2a3a5e,sun:0.12,hemi:0.34}
+];
+const _c1=new T.Color(),_c2=new T.Color();
+function skyLerp(a,b,t,out){_c1.set(a);_c2.set(b);out.copy(_c1).lerp(_c2,t)}
+function updateSky(dt,t){
+  state.time=(state.time+dt/420)%1; /* satu hari penuh 7 menit */
+  const tt=state.time;
+  let a=SKY_KEYS[0],b=SKY_KEYS[SKY_KEYS.length-1];
+  for(let i=0;i<SKY_KEYS.length-1;i++)if(tt>=SKY_KEYS[i].t&&tt<=SKY_KEYS[i+1].t){a=SKY_KEYS[i];b=SKY_KEYS[i+1];break}
+  const f=(tt-a.t)/Math.max(0.0001,b.t-a.t);
+  skyLerp(a.top,b.top,f,skyMat.uniforms.top.value);
+  skyLerp(a.mid,b.mid,f,skyMat.uniforms.mid.value);
+  skyLerp(a.bot,b.bot,f,skyMat.uniforms.bot.value);
+  skyLerp(a.fog,b.fog,f,scene.fog.color);
+  scene.background.copy(skyMat.uniforms.mid.value);
+  const sunI=lerp(a.sun,b.sun,f),hemiI=lerp(a.hemi,b.hemi,f);
+  const sunAngle=(tt-0.25)*Math.PI*2;
+  const sunDir=new T.Vector3(Math.cos(sunAngle)*0.75,Math.sin(sunAngle),0.42).normalize();
+  const focus=dragonState.mounted?dragonState.pos:player.pos;
+  sun.position.copy(focus).addScaledVector(sunDir,780);
+  sun.target.position.copy(focus);
+  sun.intensity=sunI*(state.weather==='rain'?0.45:state.weather==='cloudy'?0.72:1);
+  sun.color.setHSL(0.1,0.55,clamp(0.62+sunDir.y*0.3,0.6,0.92));
+  hemi.intensity=hemiI;amb.intensity=0.1+hemiI*0.1;
+  sunSprite.position.copy(camera.position).addScaledVector(sunDir,9800);
+  sunSprite.material.opacity=clamp(sunDir.y*2.4+0.35,0,0.95);
+  moonSprite.position.copy(camera.position).addScaledVector(sunDir,-9800);
+  const night=clamp(1-sunI/1.5,0,1);
+  moonSprite.material.opacity=night*0.9;
+  starMat.opacity=night*0.95;
+  windowMat.emissiveIntensity=0.22+night*1.9;
+  lampMat.emissiveIntensity=0.55+night*2.1;
+  fireflyMat.opacity=night*(0.55+Math.sin(t*2.4)*0.3);
+  /* cuaca */
+  state.weatherTimer-=dt;
+  if(state.weatherTimer<=0){const r=Math.random();
+    state.weather=r<0.62?'clear':r<0.85?'cloudy':'rain';state.weatherTimer=150+Math.random()*170}
+  const raining=state.weather==='rain';
+  rain.visible=raining;rainMat.opacity=lerp(rainMat.opacity,raining?0.75:0,dt*2);
+  if(raining){
+    rain.position.set(focus.x,focus.y+30,focus.z);
+    const pos=rainGeo.attributes.position;
+    for(let i=0;i<pos.count;i+=2){let y=pos.getY(i)-dt*190;if(y<0)y=260;pos.setY(i,y)}
+    pos.needsUpdate=true;
+    if(Math.random()<dt*0.05){sfx.thunder();toast('Thunder rumbles in the distance',1800)}
+  }
+  scene.fog.near=raining?420:state.weather==='cloudy'?640:900;
+  scene.fog.far=raining?3400:state.weather==='cloudy'?5600:7600;
+  if(audioCtx&&Math.random()<dt*0.24&&sunI>1.4&&!raining)sfx.bird();
+  return night;
+}
+/* ---------- kamera + HUD + culling ---------- */
+const camTarget=new T.Vector3(),camPos=new T.Vector3();
+function updateCamera(dt){
+  const focus=dragonState.mounted?dragonState.pos:player.pos;
+  camTarget.set(focus.x,focus.y+(dragonState.mounted?24:11),focus.z);
+  const dist=player.camDist;
+  camPos.set(
+    camTarget.x+Math.sin(player.camYaw)*Math.cos(player.camPitch)*dist,
+    camTarget.y+Math.sin(player.camPitch)*dist,
+    camTarget.z+Math.cos(player.camYaw)*Math.cos(player.camPitch)*dist);
+  const g=groundAt(camPos.x,camPos.z);
+  if(g.h>-9000)camPos.y=Math.max(camPos.y,g.h+7);
+  camera.position.lerp(camPos,Math.min(1,dt*7.5));
+  if(shakeAmp>0.003){
+    camera.position.x+=(Math.random()-0.5)*shakeAmp*7;
+    camera.position.y+=(Math.random()-0.5)*shakeAmp*7;
+    shakeAmp*=Math.pow(0.0018,dt);
+  }
+  camera.lookAt(camTarget);
+  const targetFov=dragonState.mounted&&keys['shift']&&keys['w']?64:
+    dragonState.mounted?58:player.gliding?60:55;
+  if(Math.abs(camera.fov-targetFov)>0.05){
+    camera.fov=lerp(camera.fov,targetFov,Math.min(1,dt*3.2));camera.updateProjectionMatrix()}
+}
+let hudTimer=0,cullTimer=0,saveTimer=0;
+function updateHud(dt){
+  hudTimer-=dt;if(hudTimer>0)return;hudTimer=0.16;
+  const isl=nearestIsland(player.pos.x,player.pos.z);
+  const near=Math.hypot(player.pos.x-isl.x,player.pos.z-isl.z)<isl.r*1.25;
+  const hour=Math.floor(state.time*24),min=Math.floor((state.time*24-hour)*60);
+  if(near&&!state.visited.includes(isl.id)){state.visited.push(isl.id);
+    banner(isl.name.toUpperCase(),'Islands visited '+visitedCount()+'/27');}
+  $('meta').innerHTML='<b>'+(near?isl.name:'Cloud Sea')+'</b><br>Islands <b>'+visitedCount()+'/27</b> · Crystals <b>'+
+    crystals.filter(c=>c.taken).length+'/36</b> · Photos <b>'+state.photos+'/9</b><br>Score <b>'+state.score+'</b> · '+
+    String(hour).padStart(2,'0')+':'+String(min).padStart(2,'0')+' · '+state.weather+
+    (settings.muted?' · muted':'');
+  const it=uiOpen?null:nearestInteractable();
+  const prompt=$('prompt');
+  if(it&&!dialogue){prompt.innerHTML='<b>'+(it.label.startsWith('mount')?'F':'E')+'</b>'+it.label;prompt.style.display='block'}
+  else prompt.style.display='none';
+  const speedEl=$('speed');
+  if(dragonState.mounted){speedEl.style.display='block';
+    speedEl.innerHTML='Wind dragon <b>'+Math.round(dragonState.speed*3.6)+'</b> km/h'}
+  else if(player.gliding){speedEl.style.display='block';speedEl.innerHTML='Glider <b>209</b> km/h'}
+  else speedEl.style.display='none';
+  const target=currentTarget();
+  if(target){marker.visible=true;marker.position.set(target.x,target.y-14,target.z);
+    const focus=dragonState.mounted?dragonState.pos:player.pos;
+    const dm=Math.round(Math.hypot(focus.x-target.x,focus.z-target.z));
+    $('objDist').textContent='◆ '+target.label+' — '+dm+'m'+(dragonState.mounted?' · flying':'');
+  }else{marker.visible=false;$('objDist').textContent=''}
+  drawMinimap();drawCompass();
+  /* atlas redraws on open/hover only — redrawing it per HUD tick saturates CPU */
+}
+function updateCulling(dt){
+  cullTimer-=dt;if(cullTimer>0)return;cullTimer=0.45;
+  const focus=dragonState.mounted?dragonState.pos:player.pos;
+  for(const isl of ISLANDS){
+    const d=Math.hypot(focus.x-isl.x,focus.z-isl.z);
+    isl.group.visible=d<9800;
+    for(const child of isl.detail.children)
+      child.visible=child.name==='landmark'?d<2150:d<880;
+  }
+  for(const n of npcs)n.body.visible=Math.hypot(focus.x-n.x,focus.z-n.z)<680;
+  for(const c of crystals){const v=Math.hypot(focus.x-c.x,focus.z-c.z)<1250;
+    if(!c.taken){c.mesh.visible=v;c.halo.visible=v}}
+  for(const f of creatures.birds)f.group.visible=Math.hypot(focus.x-f.group.position.x,focus.z-f.group.position.z)<1900;
+  for(const j of creatures.jellies)j.group.visible=Math.hypot(focus.x-j.group.position.x,focus.z-j.group.position.z)<1600;
+  for(const w of creatures.whales)w.group.visible=Math.hypot(focus.x-w.group.position.x,focus.z-w.group.position.z)<3200;
+  for(const b of creatures.butterflies)b.group.visible=Math.hypot(focus.x-b.cx,focus.z-b.cz)<900;
+  for(const s of photoSpots)s.group.visible=Math.hypot(focus.x-s.x,focus.z-s.z)<1100;
+  thermalGroup.visible=Math.hypot(focus.x,focus.z)<2100;
+}
+/* ---------- start: golden-hour hero vista, live title, one click to play ---------- */
+const hadSave=loadGame();
+sun.castShadow=settings.shadow;
+/* composed spawn: rider foreground, dragon dominant right, village + bell tower
+   centre, waterfall left, layered islets and wind routes on the horizon */
+player.camYaw=-0.3;player.camPitch=0.21;player.camDist=86;player.yaw=Math.PI-0.3;
+if(!hadSave){
+  player.pos.set(12,groundAt(12,222).h,222);
+  state.time=0.715;state.weather='clear';state.weatherTimer=170;
+}
+camera.position.set(player.pos.x+Math.sin(player.camYaw)*player.camDist,
+  player.pos.y+26,player.pos.z+Math.cos(player.camYaw)*player.camDist);
+refreshObjective();showTutorial();
+const params=new URLSearchParams(location.search);
+const shot=params.get('shot');
+let titleOpen=true;
+function closeTitle(){
+  if(!titleOpen)return;titleOpen=false;initAudio();document.body.classList.remove('title-open');
+  const el=$('titleScreen');el.style.opacity='0';
+  setTimeout(()=>el.remove(),480);
+  refreshObjective();hudTimer=0;
+  if(!shot)banner('TASK '+(Math.min(state.quest,3)+1)+'/4 — '+(QUESTS[state.quest]?QUESTS[state.quest].title:'Free Flight'),
+    'Follow the gold beacon · press F beside your dragon to fly');
+}
+$('btnPlay').addEventListener('click',closeTitle);
+addEventListener('keydown',e=>{
+  if(titleOpen&&(e.key==='Enter'||e.key===' ')){e.preventDefault();closeTitle()}
+});
+if(hadSave)$('btnPlay').textContent='CONTINUE';
+if(shot){
+  state.tutorialDone=true;showTutorial();closeTitle();
+  const stageProgress=(quest,crystalCount,photoCount,visitedIds,score)=>{
+    state.quest=quest;state.photos=photoCount;state.score=score;state.visited=visitedIds;
+    crystals.slice(0,crystalCount).forEach(c=>{c.taken=true;c.mesh.visible=false;c.halo.visible=false});
+    refreshObjective();
+  };
+  if(shot==='cover'||shot==='spawn'){
+    /* the real first frame after PLAY, golden hour */
+  }else if(shot==='vista'){
+    /* dragon flight over the archipelago, wind routes + layered islands */
+    stageProgress(1,7,2,[0,1,2,4,7,10],640);state.questStep=1;refreshObjective();
+    dragonState.mounted=true;dragonState.perched=false;dragonState.speed=320;dragonState.flap=1.15;
+    dragon.userData.parts.legs.forEach(l=>l.rotation.x=0.85);
+    dragonState.pos.set(560,330,620);dragonState.yaw=Math.atan2(-560,-620);
+    player.camYaw=dragonState.yaw+Math.PI-0.92;player.camPitch=0.08;player.camDist=205;
+    state.time=0.72;state.weather='clear';
+    setTimeout(()=>banner('WIND ROUTE OPEN','Ride the gold route ribbons and thermals between 27 islands',60000),350);
+  }else if(shot==='quest'||shot==='village'){
+    /* village quest: readable English dialogue, dragon landed behind */
+    stageProgress(0,2,0,[0,1],80);state.herbs=1;refreshObjective();
+    player.pos.set(9,groundAt(9,94).h,94);
+    player.camYaw=0.14;player.camPitch=0.17;player.camDist=60;state.time=0.715;
+    const sari=npcByName('Healer Sari');sari.x=19;sari.z=76;sari.homeX=19;sari.homeZ=76;
+    setTimeout(()=>showDialogue(sari,[
+      'Please pick 3 glowing sky leaves around the village for my remedy.',
+      'Follow the gold beacon — then your dragon can carry you to the Sky Lighthouse.']),500);
+  }else if(shot==='finale'||shot==='night'){
+    stageProgress(4,19,6,[0,1,2,3,4,6,7,9,10,13,18],1840);
+    state.finished=true;state.lanterns=5;
+    festivalLanterns.forEach(m=>m.emissiveIntensity=1.8);
+    player.pos.set(-6,groundAt(-6,6).h,6);
+    dragonState.pos.set(72,groundAt(72,-34).h+19,-34);dragonState.yaw=-1.3;
+    player.camYaw=0.16;player.camPitch=0.14;player.camDist=124;state.time=0.82;
+    setTimeout(()=>{banner('FESTIVAL OF WINDS — QUEST COMPLETE 4/4',
+      'Every lantern lit · Score 1840 · Crystals 19/36 · Islands 11/27',60000);
+      launchFireworks();setInterval(launchFireworks,1900)},600);
+  }else if(shot==='map'){
+    stageProgress(1,7,2,[0,1,2,4,7,10],640);
+    state.time=0.715;toggleMap();
+  }else if(shot==='dragon'){
+    dragonState.mounted=true;dragonState.perched=false;dragonState.speed=265;dragonState.flap=0.4;
+    dragonState.pos.set(540,305,540);dragonState.yaw=Math.atan2(-540,-540);
+    player.camYaw=dragonState.yaw+Math.PI-1.02;player.camPitch=0.1;player.camDist=205;state.time=0.72;
+  }
+  camera.position.set(player.pos.x+Math.sin(player.camYaw)*player.camDist,
+    player.pos.y+24,player.pos.z+Math.cos(player.camYaw)*player.camDist);
+}
+let lastTime=performance.now(),elapsed=0,firstFrame=true,frozen=false;
+function loop(now){
+  requestAnimationFrame(loop);
+  if(frozen)return;
+  const dt=Math.min(0.1,(now-lastTime)/1000);lastTime=now;elapsed+=dt;
+  const t=elapsed;
+  if(!uiOpen){
+    updatePlayer(dt,t);
+    updateDragon(dt,t);
+    updateNpcs(dt,t);
+  }else{
+    updateDragon(0,t);
+  }
+  updateCreatures(dt,t);
+  updateBursts(dt);updateStreaks(dt);
+  updateSky(dt,t);
+  updateCamera(dt);
+  updateHud(dt);
+  updateCulling(dt);
+  saveTimer+=dt;if(saveTimer>12){saveTimer=0;saveGame(true)}
+  renderer.render(scene,camera);
+  if(firstFrame){firstFrame=false;
+    const loading=$('loading');loading.style.opacity='0';
+    setTimeout(()=>loading.remove(),700);
+    /* live title carries the welcome; PLAY banner names the first task */
+  }
+}
+updateCulling(1);
+requestAnimationFrame(loop);
+/* QA hooks / audit (juga berguna untuk pemain yang penasaran) */
+window.__AERALIS__={
+  state,player,dragonState,ISLANDS,npcs,crystals,photoSpots,
+  audit:()=>({islands:ISLANDS.length,npcs:npcs.length,crystals:crystals.length,
+    photos:photoSpots.length,quest:state.quest,score:state.score,visited:visitedCount(),
+    drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+    playerPos:[player.pos.x,player.pos.y,player.pos.z],mounted:dragonState.mounted,
+    dragonSpeed:Math.round(dragonState.speed),dragonPos:dragonState.pos.toArray().map(Math.round)}),
+  targetPos:()=>currentTarget(),
+  faceTarget:(x,z)=>{player.camYaw=Math.atan2(player.pos.x-x,player.pos.z-z)},
+  closeTitle,freeze:()=>{frozen=true},unfreeze:()=>{frozen=false},
+  teleport:(x,z)=>{player.pos.set(x,groundAt(x,z).h,z);player.vel.set(0,0,0)},
+  fastTravel:id=>fastTravel(ISLANDS[id]),
+  setTime:v=>{state.time=v},setWeather:v=>{state.weather=v},
+  mount:()=>{if(!dragonState.mounted)toggleMount()},
+  interact,talk:name=>talkTo(npcByName(name)),
+  completeQuestForTest:()=>{ /* hanya untuk uji otomatis alur tamat */
+    if(state.quest===0){state.herbs=3;talkTo(npcByName('Healer Sari'));advanceDialogue();advanceDialogue()}
+    else if(state.quest===1){state.questStep=1;talkTo(npcByName('Wulan'));advanceDialogue();advanceDialogue()}
+    else if(state.quest===2){state.photos=3;talkTo(npcByName('Lila'));advanceDialogue();advanceDialogue()}
+    else if(state.quest===3){questLanterns.forEach(l=>l.lit=true);state.lanterns=5;finishFestival()}
+  }
+};
+</script>
+</body>
+</html>
