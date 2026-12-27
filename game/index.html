@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AERALIS — Ride a Wind Dragon Across 27 Floating Islands</title>
+<title>AERALIS — Blow the Islands Into a Road</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{width:100%;height:100%;overflow:hidden;background:#79b8e8;font-family:Verdana,Geneva,sans-serif;color:#fff8e7}
@@ -19,6 +19,8 @@
   #objective .t{font-family:Georgia,serif;font-size:18px;color:#fff3d6;margin:2px 0}
   #objective .d{font-size:12.5px;line-height:1.45;color:#d7e6f7}
   #objective .dist{font-size:12.5px;color:#ffe2a0;font-weight:700;margin-top:3px}
+  #shiftBar{height:8px;border:1px solid rgba(232,184,92,.8);border-radius:4px;margin-top:7px;overflow:hidden;background:rgba(10,20,40,.55)}
+  #shiftFill{height:100%;width:0%;background:linear-gradient(90deg,#e8b85c,#ffe9b0)}
   #meta{position:fixed;right:16px;top:14px;padding:8px 13px;font-size:12.5px;text-align:right;z-index:5;pointer-events:none;line-height:1.6}
   #meta b{color:#ffe9b0}
   #compass{position:fixed;left:50%;top:14px;transform:translateX(-50%);width:340px;height:30px;overflow:hidden;z-index:5;pointer-events:none}
@@ -100,22 +102,23 @@
 <body class="title-open">
 <canvas id="scene"></canvas>
 <div id="vignette"></div>
-<div id="titleCard" class="panel"><h1>AERALIS</h1><p>Kepulauan Langit · Sky Archipelago</p></div>
-<div id="objective" class="panel"><div class="k" id="objKicker">TASK 1/4</div><div class="t" id="objTitle">—</div>
-  <div class="d" id="objDesc">—</div><div class="dist" id="objDist"></div></div>
-<div id="controlsBar" class="panel"><b>WASD</b> move · <b>Shift</b> run · <b>Space</b> jump / glide · <b>E</b> talk / pick ·
-  <b>F</b> mount dragon · <b>M</b> world map · <b>H</b> help</div>
+<div id="titleCard" class="panel"><h1>AERALIS</h1><p>Blow the Islands Into a Road</p></div>
+<div id="objective" class="panel"><div class="k" id="objKicker">ISLANDS LINKED 1/27</div><div class="t" id="objTitle">—</div>
+  <div class="d" id="objDesc">—</div><div class="dist" id="objDist"></div>
+  <div id="shiftBar"><div id="shiftFill"></div></div></div>
+<div id="controlsBar" class="panel"><b>F</b> mount dragon · flying: <b>W</b> fly · <b>Space / hold click</b> BLOW islands ·
+  <b>R</b>/<b>C</b> climb/dive · <b>Shift</b> boost · <b>M</b> atlas · <b>H</b> help</div>
 <div id="banner" class="panel"><div class="bt" id="bannerTitle"></div><div class="bs" id="bannerSub"></div></div>
 <div id="titleScreen">
   <h1>AERALIS</h1>
-  <div class="sub">Ride a wind dragon across 27 floating islands — Kepulauan Langit</div>
+  <div class="sub">Blow the islands into a road — 27 floating islands, one sky road you build by flying</div>
   <div class="chips">
-    <span class="chip panel">27 ISLANDS</span><span class="chip panel">4 QUESTS</span>
-    <span class="chip panel">36 CRYSTALS</span><span class="chip panel">9 PHOTO SPOTS</span>
+    <span class="chip panel">27 ISLANDS TO LINK</span><span class="chip panel">HOLD SPACE TO BLOW</span>
+    <span class="chip panel">BRIDGES YOU BUILD</span><span class="chip panel">DRAGON FLIGHT</span>
     <span class="chip panel">FESTIVAL FINALE</span>
   </div>
   <button id="btnPlay">PLAY</button>
-  <div class="keys">WASD move · drag mouse camera · F mount your dragon · M world map — no download, runs in your browser</div>
+  <div class="keys">F mount your dragon · hold Space to blow the next island into the road · M atlas — no download, runs in your browser</div>
 </div>
 <div id="meta" class="panel"></div>
 <div id="compass" class="panel"><div id="compassStrip"></div><div class="pin"></div></div>
@@ -129,16 +132,16 @@
 <div id="toast" class="panel"></div>
 
 <div id="mapOverlay" class="overlay"><div class="box panel" id="mapBox">
-  <h2>World Map — Kepulauan Langit, 27 Floating Islands</h2>
-  <p id="mapStats">Click any named island to fast-travel there. Your wind dragon comes with you.</p>
+  <h2>Atlas — The Sky Road, 27 Islands to Link</h2>
+  <p id="mapStats">Gold solid road = islands already linked by your wind. Dashed = the road still to blow into place. Click any named island to fast-travel there.</p>
   <canvas id="bigmap" width="1000" height="640"></canvas>
-  <div id="mapTip">Gold ring = current task · green dot = your dragon · gold lines = wind routes. Hover an island for its name.</div>
+  <div id="mapTip">Gold road = linked islands · dashed gold = road to build · pulsing ring = next island to blow · green dot = your dragon.</div>
   <div class="row"><button id="mapClose">Close map (M)</button></div>
 </div></div>
 
 <div id="pause" class="overlay"><div class="box panel">
   <h2>Paused — Aeralis</h2>
-  <p>Explore 27 floating islands, help the islanders, collect wind crystals, and light the Festival of Winds.</p>
+  <p>Blow 27 floating islands into one permanent sky road, help the islanders, collect wind crystals, and light the Festival of Winds.</p>
   <div class="cols">
     <ul>
       <li><kbd>W A S D</kbd> move · <kbd>Shift</kbd> run</li>
@@ -148,7 +151,7 @@
     </ul>
     <ul>
       <li><kbd>F</kbd> mount / dismount wind dragon</li>
-      <li>On dragon: <kbd>W</kbd> fly · <kbd>A</kbd>/<kbd>D</kbd> turn · <kbd>Space</kbd>/<kbd>C</kbd> climb/dive · <kbd>Shift</kbd> boost · <kbd>G</kbd> roar</li>
+      <li>On dragon: <kbd>W</kbd> fly · <kbd>A</kbd>/<kbd>D</kbd> turn · <kbd>Space</kbd> / hold click = <b>BLOW the next island into the road</b> · <kbd>R</kbd>/<kbd>C</kbd> climb/dive · <kbd>Shift</kbd> boost · <kbd>G</kbd> roar</li>
       <li><kbd>M</kbd> world map &amp; fast travel · <kbd>H</kbd> help</li>
       <li><kbd>T</kbd> weather · <kbd>Y</kbd> time of day · <kbd>N</kbd> mute</li>
     </ul>
@@ -172,17 +175,22 @@
   <div class="row" style="justify-content:center"><button id="btnFreeRoam">Keep exploring</button></div>
 </div></div>
 
-<div id="loading"><h1>AERALIS</h1><p>Raising 27 floating islands…</p></div>
+<div id="loading"><h1>AERALIS</h1><p>Raising 27 floating islands — the sky road awaits your wind…</p></div>
 
 <script src="vendor/three.min.js"></script>
 <script>
 'use strict';
-/* AERALIS — Ride a Wind Dragon Across 27 Floating Islands (Kepulauan Langit).
+/* AERALIS v2 — Blow the Islands Into a Road (Kepulauan Langit).
    Open-world dragon-flight game, desktop keyboard+mouse, offline, local Three.js,
-   fully procedural world. Systems in this file:
+   fully procedural world. ONE world-changing mechanic (L-103): hold Space/click
+   while flying and the dragon's wind physically shifts the next floating island
+   across the sky until it locks into a permanent road of bridges, island by
+   island, 27/27. Systems in this file:
+   - skyRoadBlowMechanic: chain order, road slots, island shifting/rotation,
+     walkable bridges, ghost slot ring, wind cone particles, linked counter
    - worldData27Islands: 27 named floating islands, 12 biomes, landmarks per island
-   - windDragonFlight: mountable dragon (boost, climb/dive, bank, roar) + glider
-   - windRoutesAndThermals: glowing route ribbons between islands, thermal updraft lift
+   - windDragonFlight: mountable dragon (blow, boost, climb/dive, bank, roar) + glider
+   - thermalUpdrafts: thermal lift columns near the hub
    - questChainFestivalOfWinds: 4 chained quests to a festival finale + parcel deliveries
    - collectibles: 36 wind crystals, 9 photo spots, island-visit counter
    - namedNpcVillagers: 18 named NPCs with roles, routines, dialogue
@@ -215,11 +223,33 @@ const ISLANDS=[
  ['Aurora Forest',-3400,-3680,270,'aurora',0x4a7a72,0x5fe8c0],['Night Market',3680,-4100,250,'pasarmalam',0x5f7a62,0xf2c94f],
  ['Giant Waterfall',-850,5090,300,'terjun',0x5fae6e,0x7fd4f2],['Cloud Fortress',5380,-560,230,'benteng',0x8a9a7a,0x9aa8b8],
  ['Lavender Fields',-5380,-2550,270,'lavender',0x7a9a62,0x9a7fe8]
-].map((a,i)=>({id:i,name:a[0],x:a[1],z:a[2],r:a[3],biome:a[4],ground:a[5],accent:a[6],
-  h:26+((i*37)%23),seed:1000+i*7919,group:null,detail:null,far:null}));
+].map((a,i)=>({id:i,name:a[0],x:a[1],z:a[2],homeX:a[1],homeZ:a[2],r:a[3],biome:a[4],ground:a[5],accent:a[6],
+  h:26+((i*37)%23),seed:1000+i*7919,group:null,detail:null,far:null,
+  slotX:a[1],slotZ:a[2],slotRot:0,chainIdx:0,linked:i===0,rot:0,vel:0,yOff:0,leanX:0,leanZ:0,shiftTotal:0}));
+/* ---------- RANTAI JALAN LANGIT: urutan + slot terukur (BLUEPRINT-V2) ----------
+   Slot i = slot pendahulu + arah(pendahulu->rumah i) x (rPendahulu+rI+320).
+   Celah tepi-ke-tepi 320 = dek jembatan permanen yang bisa diinjak. */
+const ROAD_ORDER=[0,1,5,12,22,26,16,20,14,18,24,7,3,10,2,8,11,17,19,13,25,15,9,6,4,21,23];
+const BRIDGE_GAP=320,BLOW_RANGE=1650;
+const BRIDGES=[]; /* {prev,isl,ax,az,bx,bz,built,buildT,group} — groundAt membaca ini */
+ROAD_ORDER.forEach((id,idx)=>{
+  const isl=ISLANDS[id];isl.chainIdx=idx;
+  isl.slotRot=((idx*53)%90-45)*Math.PI/180;
+  if(idx===0){isl.slotX=isl.homeX;isl.slotZ=isl.homeZ;return}
+  const prev=ISLANDS[ROAD_ORDER[idx-1]];
+  const dx=isl.homeX-prev.slotX,dz=isl.homeZ-prev.slotZ,d=Math.hypot(dx,dz)||1;
+  const gap=prev.r+isl.r+BRIDGE_GAP;
+  isl.slotX=prev.slotX+dx/d*gap;isl.slotZ=prev.slotZ+dz/d*gap;
+  isl.shiftTotal=Math.hypot(isl.slotX-isl.homeX,isl.slotZ-isl.homeZ);
+  BRIDGES.push({prev:prev.id,isl:id,ax:prev.slotX,az:prev.slotZ,bx:isl.slotX,bz:isl.slotZ,
+    built:false,buildT:0,group:null});
+});
+function linkedCount(){return ISLANDS.filter(i=>i.linked).length}
+function roadTarget(){for(const id of ROAD_ORDER)if(!ISLANDS[id].linked)return ISLANDS[id];return null}
+function shiftLeft(isl){return Math.hypot(isl.slotX-isl.x,isl.slotZ-isl.z)}
 const HABITAT={desa:9,pasar:6,nelayan:6,pelabuhan:8,kincir:6,pasarmalam:6,perpustakaan:4,observatorium:3,mercusuar:2,paus:4,benteng:3,kuil:3};
-function islandHeight(isl,x,z){
-  const d=Math.hypot(x-isl.x,z-isl.z)/isl.r;
+function islandHeight(isl,x,z){ /* x,z dalam frame RUMAH pulau (sebelum geser) */
+  const d=Math.hypot(x-isl.homeX,z-isl.homeZ)/isl.r;
   if(d>=1)return -9999;
   let h=isl.h*Math.pow(1-d*d,0.72);
   h+=(fnoise(x*0.012+isl.seed,z*0.012)-0.5)*13*(1-d);
@@ -229,8 +259,25 @@ function islandHeight(isl,x,z){
 }
 function groundAt(x,z){
   let best=-9999,isl=null;
-  for(const s of ISLANDS){if(Math.abs(x-s.x)>s.r||Math.abs(z-s.z)>s.r)continue;
-    const h=islandHeight(s,x,z);if(h>best){best=h;isl=s}}
+  for(const s of ISLANDS){
+    const dx=x-s.x,dz=z-s.z;
+    if(dx*dx+dz*dz>s.r*s.r)continue;
+    /* dunia -> frame rumah: putar balik -rot mengelilingi pusat pulau */
+    const c=Math.cos(-s.rot),sn=Math.sin(-s.rot);
+    const hx=s.homeX+dx*c-dz*sn,hz=s.homeZ+dx*sn+dz*c;
+    const h=islandHeight(s,hx,hz);if(h>best){best=h;isl=s}
+  }
+  /* dek jembatan jalan yang sudah tersambung bisa diinjak menyeberang */
+  for(const b of BRIDGES){
+    if(!b.built)continue;
+    const vx=b.bx-b.ax,vz=b.bz-b.az,L2=vx*vx+vz*vz;
+    let t=((x-b.ax)*vx+(z-b.az)*vz)/L2;t=clamp(t,0,1);
+    const px=b.ax+vx*t,pz=b.az+vz*t;
+    if(Math.hypot(x-px,z-pz)<17){
+      const deckY=10+8*Math.sin(Math.PI*t);
+      if(deckY>best){best=deckY;isl=ISLANDS[b.isl]}
+    }
+  }
   return {h:best,isl};
 }
 function nearestIsland(x,z){let b=ISLANDS[0],bd=1e18;
@@ -325,7 +372,7 @@ const fillerGroup=new T.Group();scene.add(fillerGroup);
 {const r=rng(1234),tops=[],unders=[],trees=[];
  for(let i=0;i<90;i++){const a=r()*Math.PI*2,d=650+Math.pow(r(),0.8)*6800;
    const x=Math.cos(a)*d,z=Math.sin(a)*d;
-   if(ISLANDS.some(s=>dist2(x,z,s.x,s.z)<(s.r+260)*(s.r+260)))continue;
+   if(ISLANDS.some(s=>dist2(x,z,s.homeX,s.homeZ)<(s.r+260)*(s.r+260)||dist2(x,z,s.slotX,s.slotZ)<(s.r+260)*(s.r+260)))continue;
    const rad=42+r()*130,y=-60+r()*190;
    tops.push({x,y:y-rad*0.16,z,s:rad,c:i%4});
    unders.push({x,y:y-rad*0.72,z,s:rad});
@@ -390,8 +437,8 @@ function buildTerrain(isl){
   /* hanging crystals under the island (instanced globally after all islands) */
   const r=rng(isl.seed+5);
   for(let i=0;i<7;i++){const a=r()*Math.PI*2,d=isl.r*(0.25+r()*0.55);
-    UNDER_CRYSTALS.push({x:isl.x+Math.cos(a)*d,y:-isl.r*(0.28+r()*0.4),
-      z:isl.z+Math.sin(a)*d,s:20+r()*16});}
+    UNDER_CRYSTALS.push({islId:isl.id,lx:Math.cos(a)*d,y:-isl.r*(0.28+r()*0.4),
+      lz:Math.sin(a)*d,s:20+r()*16});}
   return g;
 }
 
@@ -693,58 +740,303 @@ function buildIslandDetail(isl){
 for(const isl of ISLANDS){
   isl.group=new T.Group();
   isl.group.add(buildTerrain(isl));
+  const colBefore=colliders.length;
   isl.detail=buildIslandDetail(isl);
+  for(let i=colBefore;i<colliders.length;i++){
+    const c=colliders[i];c.islId=isl.id;c.lx=c.x-isl.homeX;c.lz=c.z-isl.homeZ;
+  }
   isl.group.add(isl.detail);
   scene.add(isl.group);
 }
-{ /* one instanced mesh for all 189 under-island crystals */
-  const im=new T.InstancedMesh(GEO.octa,crystalMat,UNDER_CRYSTALS.length);
+let underCrystalIM=null;
+{ /* one instanced mesh for all 189 under-island crystals; matrices follow islands */
+  underCrystalIM=new T.InstancedMesh(GEO.octa,crystalMat,UNDER_CRYSTALS.length);
+  underCrystalIM.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  scene.add(underCrystalIM);
+}
+function syncUnderCrystals(onlyIslId){
   const dummy=new T.Object3D();
-  UNDER_CRYSTALS.forEach((pt,i)=>{dummy.position.set(pt.x,pt.y,pt.z);
-    dummy.scale.set(7,pt.s,7);dummy.rotation.set(Math.PI,0,0);
-    dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix)});
-  scene.add(im);
+  UNDER_CRYSTALS.forEach((pt,i)=>{
+    if(onlyIslId!=null&&pt.islId!==onlyIslId)return;
+    const isl=ISLANDS[pt.islId],c=Math.cos(isl.rot),sn=Math.sin(isl.rot);
+    dummy.position.set(isl.x+pt.lx*c-pt.lz*sn,pt.y+isl.yOff,isl.z+pt.lx*sn+pt.lz*c);
+    dummy.scale.set(7,pt.s,7);dummy.rotation.set(Math.PI,isl.rot,0);
+    dummy.updateMatrix();underCrystalIM.setMatrixAt(i,dummy.matrix);
+  });
+  underCrystalIM.instanceMatrix.needsUpdate=true;
 }
-/* penanda rute langit antar-pulau tetangga (instanced) */
-const beaconMat=new T.MeshStandardMaterial({color:0xffe2a0,emissive:0xe8a83f,emissiveIntensity:0.9,roughness:0.3});
-{const pairs=[],ringPts=[];
- for(const a of ISLANDS){const sorted=ISLANDS.filter(b=>b!==a)
-   .sort((p,q)=>dist2(a.x,a.z,p.x,p.z)-dist2(a.x,a.z,q.x,q.z)).slice(0,2);
-   for(const b of sorted){const key=Math.min(a.id,b.id)+'-'+Math.max(a.id,b.id);
-     if(!pairs.includes(key))pairs.push(key)}}
- for(const key of pairs){const[a,b]=key.split('-').map(Number),A=ISLANDS[a],B=ISLANDS[b];
-   const d=Math.hypot(B.x-A.x,B.z-A.z),n=Math.floor(d/420);
-   for(let i=1;i<n;i++){const t=i/n;
-     ringPts.push({x:lerp(A.x,B.x,t),y:120+Math.sin(t*Math.PI)*70,z:lerp(A.z,B.z,t),
-       ry:Math.atan2(B.x-A.x,B.z-A.z)})}
- }
- const ringIM=new T.InstancedMesh(GEO.torus,beaconMat,ringPts.length);
- const dummy=new T.Object3D();
- ringPts.forEach((pt,i)=>{dummy.position.set(pt.x,pt.y,pt.z);dummy.rotation.set(0,pt.ry,0);
-   dummy.scale.set(26,26,26);dummy.updateMatrix();ringIM.setMatrixAt(i,dummy.matrix)});
- scene.add(ringIM);
-}
-/* windRoutesAndThermals: glowing route ribbons arcing island to island —
-   the visible "wind road" the dragon and glider follow across the archipelago */
-const windRouteMat=new T.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0.2,depthWrite:false});
-const windMoteMat=new T.MeshBasicMaterial({color:0xffe9b0,transparent:true,opacity:0.85,depthWrite:false});
-{
-  const routePairs=[[0,1],[0,2],[0,3],[0,4],[0,10],[0,7],[1,5],[2,8],[4,9],[6,9],[7,11],[3,7]];
-  const motePts=[];
-  for(const[ai,bi]of routePairs){
-    const A=ISLANDS[ai],B=ISLANDS[bi];
-    const mid=new T.Vector3((A.x+B.x)/2,300+Math.hypot(B.x-A.x,B.z-A.z)*0.07,(A.z+B.z)/2);
-    const curve=new T.QuadraticBezierCurve3(
-      new T.Vector3(A.x,120,A.z),mid,new T.Vector3(B.x,120,B.z));
-    const tube=new T.Mesh(new T.TubeGeometry(curve,36,1.5,5,false),windRouteMat);
-    scene.add(tube);
-    for(let i=1;i<16;i++){const p=curve.getPoint(i/16);motePts.push(p)}
+syncUnderCrystals(null);
+/* ---------- VISUAL JALAN LANGIT: jembatan, ring slot hantu, garis rute, angin tiup ---------- */
+const deckMat=mat(0x9a7a54),railMat=mat(0x6e4a30),deckEdgeMat=mat(0xe8b85c);
+function buildBridgeMesh(b){
+  const A=ISLANDS[b.prev],B=ISLANDS[b.isl];
+  const dx=b.bx-b.ax,dz=b.bz-b.az,dist=Math.hypot(dx,dz),ux=dx/dist,uz=dz/dist;
+  const startD=A.r-60,endD=dist-(B.r-60),L=endD-startD; /* panjang dek = celah 320 + 120 */
+  const g=new T.Group();
+  g.position.set(b.ax+ux*startD,0,b.az+uz*startD);
+  g.rotation.y=Math.atan2(dx,dz); /* lokal +z sepanjang jembatan */
+  const arcY=z=>10+8*Math.sin(Math.PI*clamp((startD+z)/dist,0,1));
+  const dummy=new T.Object3D(),col=new T.Color();
+  /* dek 5 segmen melengkung (instanced) */
+  const deckIM=new T.InstancedMesh(GEO.box,mat(0xffffff),5);
+  for(let i=0;i<5;i++){
+    const z=(i+0.5)*L/5,y=arcY(z);
+    const slope=(arcY(z+L/10)-arcY(z-L/10))/(L/5);
+    dummy.position.set(0,y-1.5,z);dummy.rotation.set(-Math.atan(slope),0,0);
+    dummy.scale.set(34,3,L/5+3);dummy.updateMatrix();deckIM.setMatrixAt(i,dummy.matrix);
+    deckIM.setColorAt(i,col.set(i%2?0xa8845c:0x9a7a54));
   }
-  const moteIM=new T.InstancedMesh(GEO.octa,windMoteMat,motePts.length);
-  const dummy=new T.Object3D();
-  motePts.forEach((p,i)=>{dummy.position.copy(p);dummy.scale.set(5,9,5);
-    dummy.rotation.set(0,i*0.7,0);dummy.updateMatrix();moteIM.setMatrixAt(i,dummy.matrix)});
-  scene.add(moteIM);
+  deckIM.castShadow=true;deckIM.receiveShadow=true;g.add(deckIM);
+  /* tepi emas dek */
+  for(const sx of[-16.4,16.4]){
+    const edge=mesh(GEO.box,deckEdgeMat,sx,arcY(L/2)+0.4,L/2,1.6,1.1,L);
+    g.add(edge);
+  }
+  /* tiang pagar + lampion (instanced) */
+  const postZ=[];for(let z=10;z<L;z+=64)postZ.push(z);
+  const postIM=new T.InstancedMesh(GEO.cyl,railMat,postZ.length*2);
+  postZ.forEach((z,i)=>{
+    for(const[si,sx]of[[-1,-16],[1,16]]){
+      dummy.position.set(sx,arcY(z)+4.5,z);dummy.rotation.set(0,0,0);
+      dummy.scale.set(1.1,9,1.1);dummy.updateMatrix();
+      postIM.setMatrixAt(i*2+(si>0?1:0),dummy.matrix);
+    }
+  });
+  g.add(postIM);
+  for(const sx of[-16,16]){ /* rel atas mengikuti lengkung 5 segmen */
+    const railIM=new T.InstancedMesh(GEO.box,railMat,5);
+    for(let i=0;i<5;i++){
+      const z=(i+0.5)*L/5;
+      const slope=(arcY(z+L/10)-arcY(z-L/10))/(L/5);
+      dummy.position.set(sx,arcY(z)+9,z);dummy.rotation.set(-Math.atan(slope),0,0);
+      dummy.scale.set(1.3,1.3,L/5+2);dummy.updateMatrix();railIM.setMatrixAt(i,dummy.matrix);
+    }
+    g.add(railIM);
+  }
+  const lampZ=[];for(let z=64;z<L;z+=128)lampZ.push(z);
+  const lampIM=new T.InstancedMesh(GEO.sph,lampMat,lampZ.length*2);
+  lampZ.forEach((z,i)=>{
+    for(const[si,sx]of[[-1,-16],[1,16]]){
+      dummy.position.set(sx,arcY(z)+12.5,z);dummy.rotation.set(0,0,0);
+      dummy.scale.set(3.4,4.2,3.4);dummy.updateMatrix();
+      lampIM.setMatrixAt(i*2+(si>0?1:0),dummy.matrix);
+    }
+  });
+  g.add(lampIM);
+  /* pilar penopang turun ke laut awan */
+  for(const f of[0.3,0.7]){
+    const z=L*f;
+    const pillar=mesh(GEO.cyl6,mat(0x8a7360),0,(arcY(z)-170)/2,z,13,arcY(z)+170,13);
+    g.add(pillar);
+    const tip=mesh(GEO.cone,mat(0x6e5a4c),0,-185,z,16,34,16);tip.rotation.x=Math.PI;g.add(tip);
+  }
+  /* gerbang kecil di kedua ujung dek */
+  for(const z of[6,L-6]){
+    for(const sx of[-17,17])g.add(shadowed(mesh(GEO.cyl,mat(0xb84f3f),sx,arcY(z)+11,z,2.6,22,2.6)));
+    g.add(shadowed(mesh(GEO.box,mat(0x8a3a30),0,arcY(z)+23,z,40,3,4)));
+    g.add(mesh(GEO.sph,deckEdgeMat,0,arcY(z)+26.5,z,3.4,3.4,3.4));
+  }
+  g.visible=false;scene.add(g);b.group=g;b.len=L;
+}
+for(const b of BRIDGES)buildBridgeMesh(b);
+/* ring slot hantu + pilar cahaya tujuan + garis rute putus-putus */
+const ghostRing=new T.Mesh(new T.TorusGeometry(1,0.009,8,72),
+  new T.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0.85,depthWrite:false}));
+ghostRing.rotation.x=Math.PI/2;scene.add(ghostRing);
+const ghostBeam=mesh(GEO.cyl,new T.MeshBasicMaterial({color:0xffe2a0,transparent:true,opacity:0.13,depthWrite:false}),
+  0,120,0,7,240,7);
+scene.add(ghostBeam);
+const routeLineGeo=new T.BufferGeometry();
+routeLineGeo.setAttribute('position',new T.Float32BufferAttribute([0,0,0,0,0,0],3));
+const routeLine=new T.Line(routeLineGeo,
+  new T.LineDashedMaterial({color:0xffd98a,dashSize:26,gapSize:18,transparent:true,opacity:0.9}));
+routeLine.frustumCulled=false;scene.add(routeLine);
+/* kerucut partikel angin tiup dari moncong naga ke pulau target */
+const WIND_N=260;
+const windGeo=new T.BufferGeometry();
+const windPos=new Float32Array(WIND_N*3),windVel=new Float32Array(WIND_N*3),windLife=new Float32Array(WIND_N);
+windGeo.setAttribute('position',new T.BufferAttribute(windPos,3));
+const windPts=new T.Points(windGeo,new T.PointsMaterial({color:0xe8f7ff,size:4.6,transparent:true,opacity:0.85,depthWrite:false}));
+windPts.frustumCulled=false;windPts.visible=false;scene.add(windPts);
+let windCursor=0,blowActive=false,blowTarget=null,mouseBlow=false,forceBlow=false;
+/* terapkan posisi/rotasi pulau ke grup + semua lampirannya (NPC/kristal/foto/collider) */
+const _e=new T.Euler(),_q=new T.Quaternion(),_v=new T.Vector3();
+function applyIslandTransform(isl){
+  _e.set(isl.leanX,isl.rot,isl.leanZ,'YXZ');_q.setFromEuler(_e);
+  isl.group.quaternion.copy(_q);
+  _v.set(isl.homeX,0,isl.homeZ).applyQuaternion(_q);
+  isl.group.position.set(isl.x-_v.x,isl.yOff-_v.y,isl.z-_v.z);
+  const c=Math.cos(isl.rot),sn=Math.sin(isl.rot);
+  const place=(lx,lz)=>[isl.x+lx*c-lz*sn,isl.z+lx*sn+lz*c];
+  for(const col of colliders){
+    if(col.islId!==isl.id)continue;
+    const[wx,wz]=place(col.lx,col.lz);col.x=wx;col.z=wz;
+  }
+  if(typeof npcs!=='undefined')for(const n of npcs){
+    if(n.islId!==isl.id)continue;
+    const[wx,wz]=place(n.lx,n.lz);n.x=wx;n.z=wz;
+    const[hx,hz]=place(n.homeLx,n.homeLz);n.homeX=hx;n.homeZ=hz;
+  }
+  if(typeof crystals!=='undefined')for(const cr of crystals){
+    if(cr.islId!==isl.id)continue;
+    const[wx,wz]=place(cr.lx,cr.lz);cr.x=wx;cr.z=wz;
+    cr.mesh.position.x=wx;cr.mesh.position.z=wz;
+    cr.halo.position.x=wx;cr.halo.position.z=wz;
+  }
+  if(typeof photoSpots!=='undefined')for(const ps of photoSpots){
+    if(ps.islId!==isl.id)continue;
+    const[wx,wz]=place(ps.lx,ps.lz);ps.x=wx;ps.z=wz;
+    ps.group.position.x=wx;ps.group.position.z=wz;ps.group.rotation.y=isl.rot;
+  }
+  if(isl.id===24&&window.__fall24){const fallMesh24=window.__fall24;
+    const[wx,wz]=place(40,isl.r*0.86);
+    fallMesh24.position.x=wx;fallMesh24.position.z=wz;fallMesh24.rotation.y=0.25+isl.rot;
+  }
+  syncUnderCrystals(isl.id);
+}
+/* satu pulau bergeser menuju slotnya; rate 1 = target, 0,32 = pra-geser berikutnya */
+function shiftIsland(isl,dt,rate,t){
+  const dx=isl.slotX-isl.x,dz=isl.slotZ-isl.z,left=Math.hypot(dx,dz);
+  const minLeft=rate<1?55:0;
+  const want=left>minLeft?clamp(left*0.55,46,330)*rate:0;
+  isl.vel=lerp(isl.vel,want,Math.min(1,dt*1.6));
+  if(left>0.01&&isl.vel>0.5){
+    const step=Math.min(isl.vel*dt,Math.max(0,left-minLeft));
+    isl.x+=dx/left*step;isl.z+=dz/left*step;
+  }
+  const prog=isl.shiftTotal>0?clamp(1-shiftLeft(isl)/isl.shiftTotal,0,1):1;
+  let dr=isl.slotRot-isl.rot;
+  while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;
+  isl.rot+=dr*Math.min(1,dt*0.55)*rate;
+  const lean=clamp(isl.vel/330,0,1)*0.035;
+  isl.leanX=lerp(isl.leanX,left>1?(dz/Math.max(left,1))*lean:0,Math.min(1,dt*2));
+  isl.leanZ=lerp(isl.leanZ,left>1?-(dx/Math.max(left,1))*lean:0,Math.min(1,dt*2));
+  isl.yOff=Math.sin(t*0.9+isl.id)*3+clamp(isl.vel/330,0,1)*7;
+  applyIslandTransform(isl);
+  return shiftLeft(isl);
+}
+function decayIsland(isl,dt,t){
+  if(isl.vel<0.6&&Math.abs(isl.leanX)<0.002&&Math.abs(isl.leanZ)<0.002){
+    if(isl.vel!==0){isl.vel=0;isl.leanX=0;isl.leanZ=0;isl.yOff=0;applyIslandTransform(isl)}
+    return;
+  }
+  isl.vel=lerp(isl.vel,0,Math.min(1,dt*2.2));
+  const dx=isl.slotX-isl.x,dz=isl.slotZ-isl.z,left=Math.hypot(dx,dz);
+  if(left>0.01&&isl.vel>0.5){
+    const step=Math.min(isl.vel*dt,left);
+    isl.x+=dx/left*step;isl.z+=dz/left*step;
+  }
+  isl.leanX=lerp(isl.leanX,0,Math.min(1,dt*2));
+  isl.leanZ=lerp(isl.leanZ,0,Math.min(1,dt*2));
+  isl.yOff=lerp(isl.yOff,0,Math.min(1,dt*2));
+  applyIslandTransform(isl);
+}
+function linkIsland(isl){
+  isl.x=isl.slotX;isl.z=isl.slotZ;isl.rot=isl.slotRot;isl.vel=0;
+  isl.leanX=0;isl.leanZ=0;isl.yOff=0;isl.linked=true;
+  applyIslandTransform(isl);
+  const b=BRIDGES.find(v=>v.isl===isl.id);
+  if(b&&!b.built){b.built=true;b.buildT=0.0001;b.group.visible=true;b.group.scale.z=0.02}
+  const n=linkedCount();
+  banner('ISLAND LINKED — '+isl.name.toUpperCase(),
+    'ISLANDS LINKED '+n+'/27 · the sky road grows a bridge',5200);
+  addScore(250,'Island linked '+n+'/27');sfx.bell();setTimeout(()=>sfx.quest(),260);
+  burst(isl.x,isl.h+46,isl.z,0xffd98a,60,72);
+  burst((b?b.ax:isl.x),40,(b?b.az:isl.z),0xffe9b0,36,54);
+  shake(0.4);saveGame(true);refreshObjective();hudTimer=0;
+  if(n>=27&&!state.roadDone){
+    state.roadDone=true;addScore(1500,'THE SKY ROAD IS COMPLETE');
+    setTimeout(()=>{banner('THE SKY ROAD IS COMPLETE — 27/27 ISLANDS LINKED',
+      'Every island blown into one road. Walk it end to end, route-keeper!',9000);
+      launchFireworks();setInterval(launchFireworks,2400)},1400);
+  }
+}
+function updateRoad(dt,t){
+  const target=roadTarget();
+  blowTarget=target;
+  const holding=dragonState.mounted&&(keys[' ']||mouseBlow||forceBlow);
+  let inRange=false,facing=false;
+  if(target&&dragonState.mounted){
+    const dx=target.x-dragonState.pos.x,dz=target.z-dragonState.pos.z;
+    const d=Math.hypot(dx,dz);
+    inRange=d<=BLOW_RANGE;
+    const fx=Math.sin(dragonState.yaw),fz=Math.cos(dragonState.yaw);
+    facing=d<650||(fx*dx+fz*dz)/Math.max(d,1)>=0.15;
+  }
+  blowActive=!!(holding&&target&&inRange&&facing);
+  if(target){
+    if(blowActive){
+      const left=shiftIsland(target,dt,1,t);
+      const nextId=ROAD_ORDER[target.chainIdx+1];
+      if(nextId!=null){
+        const nxt=ISLANDS[nextId];
+        if(Math.hypot(nxt.x-dragonState.pos.x,nxt.z-dragonState.pos.z)<=1900)
+          shiftIsland(nxt,dt,0.32,t);
+      }
+      if(left<7)linkIsland(target);
+      if(windGain)windGain.gain.value=0.16;
+      if(Math.random()<dt*7)burst(target.x+(Math.random()-0.5)*target.r*1.2,
+        6+Math.random()*30,target.z+(Math.random()-0.5)*target.r*1.2,0xffffff,10,30);
+    }else{
+      decayIsland(target,dt,t);
+      const nextId=ROAD_ORDER[target.chainIdx+1];
+      if(nextId!=null)decayIsland(ISLANDS[nextId],dt,t);
+    }
+  }
+  /* jembatan tumbuh */
+  for(const b of BRIDGES){
+    if(b.built&&b.buildT>0&&b.buildT<1){
+      b.buildT=Math.min(1,b.buildT+dt/1.2);
+      b.group.scale.z=0.02+0.98*smooth(b.buildT);
+      if(b.buildT>=1)b.group.scale.z=1;
+    }
+  }
+  /* ring hantu + garis rute ke slot target */
+  const showGhost=!!target;
+  ghostRing.visible=showGhost;ghostBeam.visible=showGhost;routeLine.visible=showGhost;
+  if(target){
+    const pulse=1+Math.sin(t*3.2)*0.02;
+    ghostRing.position.set(target.slotX,16,target.slotZ);
+    ghostRing.scale.set(target.r*pulse,target.r*pulse,target.r*pulse);
+    ghostRing.material.opacity=blowActive?1:0.62+Math.sin(t*3.2)*0.2;
+    ghostBeam.position.set(target.slotX,120,target.slotZ);
+    const prev=ISLANDS[ROAD_ORDER[target.chainIdx-1]];
+    const pos=routeLineGeo.attributes.position;
+    pos.setXYZ(0,prev.x,30,prev.z);pos.setXYZ(1,target.slotX,30,target.slotZ);
+    pos.needsUpdate=true;routeLine.computeLineDistances();
+    routeLine.material.dashOffset=-(t*46)%44;
+  }
+  /* partikel angin tiup */
+  windPts.visible=blowActive;
+  if(blowActive&&target){
+    const mx=dragonState.pos.x+Math.sin(dragonState.yaw)*46;
+    const my=dragonState.pos.y+14,mz=dragonState.pos.z+Math.cos(dragonState.yaw)*46;
+    const spawn=Math.min(WIND_N,Math.ceil(dt*300));
+    for(let i=0;i<spawn;i++){
+      const k=windCursor;windCursor=(windCursor+1)%WIND_N;
+      windPos[k*3]=mx+(Math.random()-0.5)*16;
+      windPos[k*3+1]=my+(Math.random()-0.5)*12;
+      windPos[k*3+2]=mz+(Math.random()-0.5)*16;
+      const tx=target.x+(Math.random()-0.5)*target.r*1.1;
+      const ty=24+Math.random()*44;
+      const tz=target.z+(Math.random()-0.5)*target.r*1.1;
+      const vx=tx-mx,vy=ty-my,vz=tz-mz,vd=Math.hypot(vx,vy,vz)||1;
+      const sp=620+Math.random()*380;
+      windVel[k*3]=vx/vd*sp;windVel[k*3+1]=vy/vd*sp;windVel[k*3+2]=vz/vd*sp;
+      windLife[k]=vd/sp;
+    }
+  }
+  if(windPts.visible){
+    for(let k=0;k<WIND_N;k++){
+      if(windLife[k]<=0){windPos[k*3+1]=-4000;continue}
+      windLife[k]-=dt;
+      windPos[k*3]+=windVel[k*3]*dt;
+      windPos[k*3+1]+=windVel[k*3+1]*dt;
+      windPos[k*3+2]+=windVel[k*3+2]*dt;
+    }
+    windGeo.attributes.position.needsUpdate=true;
+  }
+  return{target,inRange,facing,holding};
 }
 /* thermal updraft columns: ride one while gliding to climb without the dragon */
 const THERMALS=[[210,330],[-330,240],[430,-180],[-520,-420],[760,620],[-900,-700],[1150,-1050],[-1250,980]];
@@ -762,7 +1054,7 @@ for(const[tx,tz]of THERMALS){
 }
 /* layered horizon islets north of the hub, composed for the spawn vista */
 {
-  const islets=[[-420,-760,150,120],[260,-880,190,170],[760,-640,130,95],[-980,-1180,220,210],
+  const islets=[[-360,-860,150,120],[260,-880,190,170],[760,-640,130,95],[-980,-1180,220,210],
     [120,-1420,260,260],[980,-1250,200,190],[-560,-1750,300,320],[620,-1900,340,350]];
   const r=rng(4242),trunkPts=[],canopyPts=[];
   for(const[x,z,rad,y]of islets){
@@ -997,6 +1289,7 @@ function ribbonPath(points,width,color){
   const fall=new T.Mesh(new T.PlaneGeometry(64,240),
     new T.MeshBasicMaterial({map:tex,transparent:true,opacity:0.85,side:T.DoubleSide,depthWrite:false}));
   fall.position.set(isl.x+40,isl.h-80,isl.z+isl.r*0.86);fall.rotation.y=0.25;scene.add(fall);
+  window.__fall24=fall;
   animated.falls.push(tex);
 }
 /* ---------- tokoh manusia ---------- */
@@ -1198,7 +1491,9 @@ for(const def of NPC_DEFS){
     hair:[0x2a1e18,0x4a3226,0x1c1410,0x6e4a30][npcs.length%4]});
   const label=nameSprite(name);label.position.y=24.5;body.add(label);
   body.position.set(x,groundAt(x,z).h,z);scene.add(body);
-  npcs.push({name,role,isl,x,z,homeX:x,homeZ:z,body,lines,tx:x,tz:z,wait:Math.random()*4,
+  npcs.push({name,role,isl,islId,x,z,lx:x-isl.homeX,lz:z-isl.homeZ,
+    homeLx:x-isl.homeX,homeLz:z-isl.homeZ,homeX:x,homeZ:z,body,lines,
+    tx:x-isl.homeX,tz:z-isl.homeZ,wait:Math.random()*4,
     yaw:Math.random()*6.28,walkPhase:Math.random()*7,speed:5.5+Math.random()*3.5,talked:false});
 }
 
@@ -1228,7 +1523,7 @@ for(let i=0;i<3;i++){
   for(const sx of[-1,1])whale.add(mesh(GEO.sph,mat(0x1c2a3a),sx*13,4,40,3,3,3));
   whale.add(mesh(GEO.ico,mat(0x3f9a4f),0,15,-8,26,12,34));
   scene.add(whale);
-  creatures.whales.push({group:whale,cx:ISLANDS[21].x+(i-1)*700,cz:ISLANDS[21].z+(i-1)*500,
+  creatures.whales.push({group:whale,islId:21,ox:(i-1)*700,oz:(i-1)*500,
     r:620+i*260,h:60+i*55,ph:i*2.2,sp:0.02+i*0.006});
 }
 for(let i=0;i<26;i++){
@@ -1237,7 +1532,7 @@ for(let i=0;i<26;i++){
   const wr=mesh(GEO.box,mat([0xf28fc0,0xf2c94f,0x7fd4e8,0xb45fe8][i%4]),1.7,0,0,3.4,0.25,2.6);
   bf.add(wl,wr);scene.add(bf);
   const isl=ISLANDS[i%3===0?14:i%3===1?0:2];
-  creatures.butterflies.push({group:bf,wl,wr,cx:isl.x+(Math.random()-0.5)*260,cz:isl.z+(Math.random()-0.5)*260,ph:Math.random()*7});
+  creatures.butterflies.push({group:bf,wl,wr,islId:isl.id,ox:(Math.random()-0.5)*260,oz:(Math.random()-0.5)*260,ph:Math.random()*7});
 }
 for(let i=0;i<16;i++){
   const j=new T.Group();
@@ -1276,7 +1571,7 @@ const crystals=[];
    const y=Math.max(groundAt(x,z).h,isl.h*0.4)+13;
    const m=mesh(GEO.octa,crystalMat,x,y,z,7,15,7);m.castShadow=true;scene.add(m);
    const halo=glowSprite(0x9fe8ff,34,0.5);halo.position.set(x,y,z);scene.add(halo);
-   crystals.push({id:i,x,y,z,mesh:m,halo,taken:false});});
+   crystals.push({id:i,islId:s[0],lx:s[1],lz:s[2],x,y,z,mesh:m,halo,taken:false});});
 }
 const photoSpots=[
  ['Sky Village Vista',0,62,202],['Giant Mushroom',1,90,60],['Mother Crystal',2,110,0],['Aurora Peak',22,0,90],
@@ -1289,7 +1584,7 @@ const photoSpots=[
   g.add(mesh(GEO.cyl,mat(0x9fe8ff),0,14,0.9,3.6,1,3.6)).children;
   const lens=mesh(GEO.cyl,mat(0x9fe8ff),0,14,0.9,3.6,1,3.6);lens.rotation.x=Math.PI/2;g.add(lens);
   g.position.set(x,y,z);scene.add(g);
-  return{id:i,name:s[0],x,y:y+8,z,done:false,group:g}});
+  return{id:i,name:s[0],islId:s[1],lx:s[2],lz:s[3],x,y:y+8,z,done:false,group:g}});
 const herbs=[[44,196],[-88,132],[118,96],[-140,-16],[96,-128],[-64,-168]].map((p,i)=>{
   const y=groundAt(p[0],p[1]).h,g=new T.Group();
   for(let k=0;k<5;k++){const leaf=mesh(GEO.cone,mat(0x57d47a),(k-2)*2.2,6,Math.sin(k*2.2)*2.4,3.4,13,3.4);
@@ -1309,13 +1604,13 @@ const markerBeam=mesh(GEO.cyl,new T.MeshBasicMaterial({color:0xffe2a0,transparen
 const markerGem=mesh(GEO.octa,mat(0xe8b85c,{emissive:0xd98a1f,emissiveIntensity:0.9}),0,24,0,5.5,10,5.5);
 marker.add(markerBeam,markerGem);scene.add(marker);
 /* ---------- keadaan permainan + simpan ---------- */
-const SAVE_KEY='aeralis.entry.save.v1',SET_KEY='aeralis.entry.settings.v1';
+const SAVE_KEY='aeralis.v2.save.v1',SET_KEY='aeralis.v2.settings.v1';
 let savedSettings={};
 try{savedSettings=JSON.parse(localStorage.getItem(SET_KEY)||'{}')}catch(e){savedSettings={}}
 const settings=Object.assign({volume:80,sens:100,shadow:true,muted:false},savedSettings);
 const state={
   score:0,quest:0,questStep:0,herbs:0,photos:0,lanterns:0,delivery:null,deliveries:0,
-  crystalsTaken:[],photosDone:[],talked:[],visited:[0],tutorial:0,tutorialDone:false,finished:false,
+  crystalsTaken:[],photosDone:[],talked:[],visited:[0],tutorial:0,tutorialDone:false,finished:false,roadDone:false,
   time:0.715,weather:'clear',weatherTimer:170,startedAt:Date.now()
 };
 function visitedCount(){return state.visited.length}
@@ -1331,6 +1626,8 @@ function saveGame(silent){
     lanternsLit:questLanterns.filter(l=>l.lit).map(l=>l.id),
     talked:npcs.filter(n=>n.talked).map(n=>n.name),visited:state.visited,
     tutorial:state.tutorial,tutorialDone:state.tutorialDone,finished:state.finished,
+    roadDone:state.roadDone,
+    islands:ISLANDS.map(i=>[Math.round(i.x),Math.round(i.z),+i.rot.toFixed(3),i.linked?1:0]),
     time:state.time,pos:[player.pos.x,player.pos.y,player.pos.z],savedAt:Date.now()};
   try{const old=localStorage.getItem(SAVE_KEY);
     if(old)localStorage.setItem(SAVE_KEY+'.bak',old);
@@ -1346,14 +1643,21 @@ function loadGame(){
   Object.assign(state,{score:data.score||0,quest:data.quest||0,questStep:data.questStep||0,
     herbs:data.herbs||0,photos:data.photos||0,lanterns:data.lanterns||0,delivery:data.delivery||null,
     deliveries:data.deliveries||0,tutorial:data.tutorial||0,tutorialDone:!!data.tutorialDone,
-    finished:!!data.finished,time:data.time==null?0.715:data.time});
+    finished:!!data.finished,roadDone:!!data.roadDone,time:data.time==null?0.715:data.time});
+  if(Array.isArray(data.islands))data.islands.forEach((v,i)=>{
+    const isl=ISLANDS[i];if(!isl||!v)return;
+    isl.x=v[0];isl.z=v[1];isl.rot=v[2]||0;isl.linked=!!v[3]||i===0;
+    if(isl.linked){isl.x=isl.slotX;isl.z=isl.slotZ;isl.rot=isl.slotRot}
+    applyIslandTransform(isl);
+  });
+  for(const b of BRIDGES)if(ISLANDS[b.isl].linked){b.built=true;b.buildT=1;b.group.visible=true;b.group.scale.z=1}
   state.visited=Array.isArray(data.visited)&&data.visited.length?data.visited:[0];
   for(const id of data.crystalsTaken||[]){const c=crystals[id];if(c){c.taken=true;c.mesh.visible=false;c.halo.visible=false}}
   for(const id of data.photosDone||[]){if(photoSpots[id])photoSpots[id].done=true}
   for(const id of data.herbsTaken||[]){const h=herbs[id];if(h){h.taken=true;h.group.visible=false}}
   for(const id of data.lanternsLit||[]){if(questLanterns[id])questLanterns[id].lit=true}
   for(const name of data.talked||[]){const n=npcs.find(v=>v.name===name);if(n)n.talked=true}
-  if(data.pos&&Math.abs(data.pos[0])<6500&&Math.abs(data.pos[2])<6500)
+  if(data.pos&&Math.abs(data.pos[0])<7500&&Math.abs(data.pos[2])<7500)
     player.pos.set(data.pos[0],Math.max(data.pos[1],groundAt(data.pos[0],data.pos[2]).h),data.pos[2]);
   if(state.finished)festivalLanterns.forEach(m=>m.emissiveIntensity=1.5);
   return true;
@@ -1519,8 +1823,22 @@ function completeQuest(reward,msg){
   state.quest++;state.questStep=0;addScore(reward,msg);sfx.quest();saveGame(true);refreshObjective();
 }
 function refreshObjective(){
+  const rt=roadTarget();
+  if(rt){
+    $('objKicker').textContent='ISLANDS LINKED '+linkedCount()+'/27';
+    $('objTitle').textContent='Blow '+rt.name+' into the road';
+    $('objDesc').textContent=dragonState.mounted?
+      'Hold Space (or hold click) facing the island — your wind shifts it into the gold ring.':
+      'Mount your dragon (F), fly to the gold beacon, then hold Space to blow this island into the road.';
+    const focus=dragonState.mounted?dragonState.pos:player.pos;
+    $('objDist').textContent='◆ '+rt.name+' — '+
+      Math.round(Math.hypot(focus.x-rt.x,focus.z-rt.z))+'m · shift left '+Math.round(shiftLeft(rt))+'m';
+    $('shiftFill').style.width=(rt.shiftTotal>0?clamp((1-shiftLeft(rt)/rt.shiftTotal)*100,0,100):100)+'%';
+    return;
+  }
   const o=objectiveText();$('objTitle').textContent=o.title;$('objDesc').textContent=o.desc;
-  $('objKicker').textContent=state.quest<4?'TASK '+(state.quest+1)+'/4':'ALL 4 QUESTS COMPLETE';
+  $('objKicker').textContent='ISLANDS LINKED 27/27 · '+(state.quest<4?'TASK '+(state.quest+1)+'/4':'ALL 4 QUESTS COMPLETE');
+  $('shiftFill').style.width='100%';
   const target=currentTarget();
   if(target){
     const focus=dragonState.mounted?dragonState.pos:player.pos;
@@ -1595,7 +1913,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 let dragging=false,lastMX=0,lastMY=0;
-canvas.addEventListener('pointerdown',e=>{dragging=true;lastMX=e.clientX;lastMY=e.clientY;initAudio();
+canvas.addEventListener('pointerdown',e=>{dragging=true;mouseBlow=true;lastMX=e.clientX;lastMY=e.clientY;initAudio();
   canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{
   if(!dragging)return;
@@ -1605,7 +1923,8 @@ canvas.addEventListener('pointermove',e=>{
   player.camPitch=clamp(player.camPitch+dy*0.0042*sens,-0.12,1.15);
   tutorialProgress(1);
 });
-canvas.addEventListener('pointerup',()=>dragging=false);
+canvas.addEventListener('pointerup',()=>{dragging=false;mouseBlow=false});
+canvas.addEventListener('pointercancel',()=>{dragging=false;mouseBlow=false});
 canvas.addEventListener('wheel',e=>{e.preventDefault();
   player.camDist=clamp(player.camDist*(e.deltaY>0?1.13:0.885),26,dragonState.mounted?420:220)},{passive:false});
 
@@ -1659,8 +1978,8 @@ function finishFestival(){
   const route=DELIVERY_ROUTES[0];state.delivery=route[1];
   addScore(300,'Festival of Winds lit');sfx.quest();setTimeout(()=>sfx.bell(),500);
   state.time=0.78; /* senja menuju malam festival */
-  $('endingScore').textContent='Final score '+state.score+' · Crystals '+crystals.filter(c=>c.taken).length+
-    '/'+crystals.length+' · Photos '+state.photos+'/'+photoSpots.length+' · Islands '+visitedCount()+'/27';
+  $('endingScore').textContent='Final score '+state.score+' · ISLANDS LINKED '+linkedCount()+'/27 · Crystals '+
+    crystals.filter(c=>c.taken).length+'/'+crystals.length+' · Photos '+state.photos+'/'+photoSpots.length;
   uiOpen='ending';$('ending').style.display='flex';
   saveGame(true);refreshObjective();launchFireworks();
 }
@@ -1694,7 +2013,7 @@ function toggleMount(){
   if(d>165){toast('Your dragon is far away — follow the green dot on the map (M) or fast-travel');return}
   dragonState.mounted=true;dragonState.perched=false;
   player.camDist=218;tutorialProgress(2);sfx.flap();burst(dragonState.pos.x,dragonState.pos.y-8,dragonState.pos.z,0xffe2a0,26,34);shake(0.35);
-  banner('WIND ROUTE OPEN','W fly · Space climb · Shift boost · G roar — follow the gold route ribbons');
+  banner('BLOW THE ISLANDS INTO A ROAD','W fly · hold Space facing the gold beacon to shift the next island · R climb · Shift boost');
 }
 function fastTravel(isl){
   if(!state.visited.includes(isl.id))state.visited.push(isl.id);
@@ -1704,7 +2023,7 @@ function fastTravel(isl){
   dragonState.pos.set(player.pos.x+64,player.pos.y+19,player.pos.z+38);
   dragonState.mounted=false;dragonState.perched=true;dragonState.speed=0;
   player.camYaw=Math.atan2(player.pos.x-isl.x,player.pos.z-isl.z)+Math.PI;
-  closeOverlays();banner(isl.name.toUpperCase(),'Islands visited '+visitedCount()+'/27 · your dragon landed beside you');sfx.bell();saveGame(true);
+  closeOverlays();banner(isl.name.toUpperCase(),'ISLANDS LINKED '+linkedCount()+'/27 · your dragon landed beside you');sfx.bell();saveGame(true);
 }
 
 /* ---------- peta besar + minimap + kompas ---------- */
@@ -1724,14 +2043,24 @@ function drawBigMap(hover){
   for(let i=1;i<8;i++){g.beginPath();g.moveTo(w*i/8,0);g.lineTo(w*i/8,h);g.stroke();
     g.beginPath();g.moveTo(0,h*i/8);g.lineTo(w,h*i/8);g.stroke()}
   const target=currentTarget();
-  /* wind-route lines between neighbouring islands */
-  g.strokeStyle='rgba(255,217,138,.4)';g.lineWidth=1.6;g.setLineDash([7,6]);
-  for(const[ai,bi]of[[0,1],[0,2],[0,3],[0,4],[0,10],[0,7],[1,5],[2,8],[4,9],[6,9],[7,11],[3,7],
-      [5,12],[8,13],[10,20],[11,17],[13,19],[15,23],[16,26],[18,24],[21,23],[22,12]]){
-    const[ax,ay]=mapProject(ISLANDS[ai].x,ISLANDS[ai].z,w,h);
-    const[bx,by]=mapProject(ISLANDS[bi].x,ISLANDS[bi].z,w,h);
-    g.beginPath();g.moveTo(ax,ay);
-    g.quadraticCurveTo((ax+bx)/2,(ay+by)/2-26,bx,by);g.stroke();
+  /* RANTAI JALAN: tersambung emas solid tebal, belum putus-putus ke ring slot */
+  for(let i=1;i<ROAD_ORDER.length;i++){
+    const prev=ISLANDS[ROAD_ORDER[i-1]],isl=ISLANDS[ROAD_ORDER[i]];
+    const[ax,ay]=mapProject(prev.x,prev.z,w,h);
+    if(isl.linked){
+      const[bx,by]=mapProject(isl.x,isl.z,w,h);
+      g.strokeStyle='rgba(60,40,10,.85)';g.lineWidth=7;g.setLineDash([]);
+      g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
+      g.strokeStyle='#ffd98a';g.lineWidth=4.4;
+      g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
+    }else{
+      const[sx,sy]=mapProject(isl.slotX,isl.slotZ,w,h);
+      g.strokeStyle='rgba(255,217,138,.55)';g.lineWidth=2;g.setLineDash([7,6]);
+      g.beginPath();g.moveTo(ax,ay);g.lineTo(sx,sy);g.stroke();
+      g.setLineDash([]);
+      g.beginPath();g.arc(sx,sy,Math.max(7,isl.r/6100*w*0.5),0,7);
+      g.strokeStyle='rgba(255,217,138,.8)';g.lineWidth=1.8;g.stroke();
+    }
   }
   g.setLineDash([]);
   for(const isl of ISLANDS){
@@ -1741,17 +2070,23 @@ function drawBigMap(hover){
     g.fillStyle='#'+new T.Color(isl.ground).getHexString();g.fill();
     g.lineWidth=hover===isl?3.6:1.8;g.strokeStyle=hover===isl?'#ffe9b0':'rgba(232,184,92,.85)';g.stroke();
     g.beginPath();g.arc(x,y,3.4,0,7);g.fillStyle='#'+new T.Color(isl.accent).getHexString();g.fill();
-    if(state.visited.includes(isl.id)){g.fillStyle='#ffe9b0';g.font='700 13px Verdana';
-      g.textAlign='center';g.fillText('✓',x,y+rad+13)}
+    if(isl.linked){g.fillStyle='#ffe9b0';g.font='700 13px Verdana';
+      g.textAlign='center';g.fillText('✓ LINKED',x,y+rad+13)}
     g.fillStyle=hover===isl?'#ffe9b0':'#fff3d6';
     g.font=(hover===isl?'700 ':'600 ')+'12px Verdana';g.textAlign='center';
     g.shadowColor='rgba(10,20,40,.9)';g.shadowBlur=4;
     g.fillText(isl.name,x,y-rad-5);g.shadowBlur=0;
   }
-  g.fillStyle='rgba(255,233,176,.95)';g.font='700 15px Georgia';g.textAlign='right';
-  g.fillText('Islands '+visitedCount()+'/27 · Crystals '+
+  g.fillStyle='rgba(255,233,176,.95)';g.font='700 16px Georgia';g.textAlign='right';
+  g.fillText('ISLANDS LINKED '+linkedCount()+'/27 · Crystals '+
     crystals.filter(c=>c.taken).length+'/36 · Photos '+state.photos+'/9',w-16,26);
-  if(target){const[x,y]=mapProject(target.x,target.z,w,h);
+  const rtMap=roadTarget();
+  if(rtMap){const[x,y]=mapProject(rtMap.x,rtMap.z,w,h);
+    g.beginPath();g.arc(x,y,13+Math.sin(performance.now()*0.006)*3.4,0,7);
+    g.strokeStyle='#ffe2a0';g.lineWidth=3.4;g.stroke();
+    g.fillStyle='#ffe9b0';g.font='700 13px Verdana';g.textAlign='center';
+    g.fillText('BLOW THIS ISLAND',x,y-24)}
+  else if(target){const[x,y]=mapProject(target.x,target.z,w,h);
     g.beginPath();g.arc(x,y,11+Math.sin(performance.now()*0.006)*3,0,7);
     g.strokeStyle='#ffe2a0';g.lineWidth=3;g.stroke()}
   const[px,py]=mapProject(player.pos.x,player.pos.z,w,h);
@@ -1760,7 +2095,7 @@ function drawBigMap(hover){
   const[dx,dy]=mapProject(dragonState.pos.x,dragonState.pos.z,w,h);
   g.fillStyle='#5fd4c0';g.beginPath();g.arc(dx,dy,5,0,7);g.fill();
   g.fillStyle='#bcd9f5';g.font='12px Verdana';g.textAlign='left';
-  g.fillText('Gold triangle: you · green dot: dragon · gold ring: task · gold lines: wind routes',16,h-14);
+  g.fillText('Gold solid road = linked · dashed = road to blow into place · ring = slot · green dot: dragon',16,h-14);
 }
 $('bigmap').addEventListener('mousemove',e=>{
   const rect=e.target.getBoundingClientRect();
@@ -1789,13 +2124,20 @@ function drawMinimap(){
   const cos=Math.cos(player.camYaw),sin=Math.sin(player.camYaw);
   const proj=(x,z)=>{const dx=x-player.pos.x,dz=z-player.pos.z;
     return[cx+(dx*cos-dz*sin)/range*cx,cy+(dx*sin+dz*cos)/range*cx]};
+  for(let i=1;i<ROAD_ORDER.length;i++){
+    const prev=ISLANDS[ROAD_ORDER[i-1]],isl=ISLANDS[ROAD_ORDER[i]];
+    if(!isl.linked)continue;
+    const[ax,ay]=proj(prev.x,prev.z),[bx,by]=proj(isl.x,isl.z);
+    g.strokeStyle='#ffd98a';g.lineWidth=4;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
+  }
   for(const isl of ISLANDS){
     const[x,y]=proj(isl.x,isl.z);if(Math.hypot(x-cx,y-cy)>cx+40)continue;
     g.beginPath();g.arc(x,y,Math.max(4,isl.r/range*cx),0,7);
     g.fillStyle='#'+new T.Color(isl.ground).getHexString();g.fill();
-    g.strokeStyle='rgba(232,184,92,.7)';g.lineWidth=1.4;g.stroke();
+    g.strokeStyle=isl.linked?'#ffe9b0':'rgba(232,184,92,.7)';g.lineWidth=isl.linked?2.4:1.4;g.stroke();
   }
-  const target=currentTarget();
+  const rtMini=roadTarget();
+  const target=rtMini?{x:rtMini.x,z:rtMini.z}:currentTarget();
   if(target){let[x,y]=proj(target.x,target.z);
     const d=Math.hypot(x-cx,y-cy);if(d>cx-16){x=cx+(x-cx)/d*(cx-16);y=cy+(y-cy)/d*(cx-16)}
     g.beginPath();g.arc(x,y,7+Math.sin(performance.now()*0.008)*2,0,7);
@@ -1817,11 +2159,11 @@ function drawCompass(){
 
 /* ---------- panduan, jeda, pengaturan ---------- */
 const TUTORIAL=[
- 'Move with <kbd>W A S D</kbd>, run with <kbd>Shift</kbd>. Follow the gold beacon to your task.',
- 'Drag the mouse to orbit the camera, wheel to zoom. Your dragon waits on the east rock.',
- 'Press <kbd>F</kbd> beside your wind dragon to mount — you can do it right now.',
- 'Flying: <kbd>W</kbd> forward, <kbd>Space</kbd> climb, <kbd>C</kbd> dive, <kbd>Shift</kbd> boost, <kbd>G</kbd> roar.',
- 'Press <kbd>M</kbd> for the atlas of 27 islands and fast travel. Happy flying, route-keeper!'
+ 'Your dragon\'s wind can move islands. Press <kbd>F</kbd> beside her to mount — she waits on the east rock.',
+ 'Fly with <kbd>W</kbd>, turn <kbd>A</kbd>/<kbd>D</kbd>, climb <kbd>R</kbd>, dive <kbd>C</kbd>, boost <kbd>Shift</kbd>. Follow the gold beacon.',
+ 'Face <b>Mushroom Forest</b> and <b>hold <kbd>Space</kbd></b> (or hold click): the whole island shifts into the gold ring and a bridge locks it into the road.',
+ 'Island by island the road grows — <b>ISLANDS LINKED x/27</b>. Bridges are walkable; the next island pre-shifts while you blow.',
+ 'Press <kbd>M</kbd> for the atlas: gold road = linked, dashed = still to blow. Village quests, crystals and the Festival await on the side.'
 ];
 function showTutorial(){
   if(state.tutorialDone||state.tutorial>=TUTORIAL.length){$('tutorial').style.display='none';return}
@@ -1944,14 +2286,14 @@ function updateDragon(dt,t){
     if(keys['a'])dragonState.yaw+=dt*0.85;
     if(keys['d'])dragonState.yaw-=dt*0.85;
     if(keys['w'])tutorialProgress(3);
-    let vy=0;if(keys[' '])vy+=95;if(keys['c'])vy-=95;
+    let vy=0;if(keys['r'])vy+=95;if(keys['c'])vy-=95; /* Space = BLOW, bukan climb */
     dragonState.pos.x+=Math.sin(dragonState.yaw)*dragonState.speed*dt;
     dragonState.pos.z+=Math.cos(dragonState.yaw)*dragonState.speed*dt;
     dragonState.pos.y=clamp(dragonState.pos.y+vy*dt,-40,760);
     const g=groundAt(dragonState.pos.x,dragonState.pos.z);
     if(g.h>-9000)dragonState.pos.y=Math.max(dragonState.pos.y,g.h+20);
     dragonState.bank=lerp(dragonState.bank,(keys['a']?0.42:0)+(keys['d']?-0.42:0),dt*3.4);
-    dragonState.flap+=dt*(keys[' ']?7.5:4.6);
+    dragonState.flap+=dt*(blowActive?8.6:keys['r']?7.5:4.6);
     if(windGain)windGain.gain.value=0.05+dragonState.speed/430*0.11;
   }else{
     dragonState.speed=lerp(dragonState.speed,0,dt*2);
@@ -1966,17 +2308,19 @@ function updateDragon(dt,t){
   parts.tail.forEach((seg,i)=>{seg.rotation.y=Math.sin(t*2.1-i*0.72)*(dragonState.mounted?0.17:0.09);
     seg.rotation.x=Math.cos(t*1.7-i*0.6)*0.05});
   parts.neck.rotation.y=Math.sin(t*0.55)*0.14;
-  parts.neck.rotation.x=dragonState.mounted?-0.22:0.08;
-  parts.head.rotation.x=Math.sin(t*0.8)*0.07+(dragonState.mounted?-0.1:0.16);
+  parts.neck.rotation.x=blowActive?-0.52:dragonState.mounted?-0.22:0.08;
+  parts.head.rotation.x=Math.sin(t*0.8)*0.07+(blowActive?0.34:dragonState.mounted?-0.1:0.16);
   parts.body.position.y=Math.sin(t*(dragonState.mounted?2.2:1.1))*(dragonState.mounted?1.7:0.8);
   parts.body.scale.y=1+Math.sin(t*1.35)*0.022; /* napas */
   dragon.position.copy(dragonState.pos);
   dragon.rotation.set(0,dragonState.yaw,dragonState.bank);
-  if(dragonState.mounted)dragon.rotation.x=clamp((keys[' ']===true?-0.14:0)+(keys['c']?0.14:0),-0.2,0.2);
+  if(dragonState.mounted)dragon.rotation.x=clamp((keys['r']===true?-0.14:0)+(keys['c']?0.14:0)+(blowActive?0.05:0),-0.2,0.2);
 }
 /* ---------- NPC + makhluk ---------- */
 function updateNpcs(dt,t){
   for(const n of npcs){
+    const isl=ISLANDS[n.islId],cc=Math.cos(isl.rot),ss=Math.sin(isl.rot);
+    n.x=isl.x+n.lx*cc-n.lz*ss;n.z=isl.z+n.lx*ss+n.lz*cc;
     const dPlayer=Math.hypot(player.pos.x-n.x,player.pos.z-n.z);
     const parts=n.body.userData.parts;
     if(dialogue&&dialogue.npc===n||dPlayer<34&&!dragonState.mounted){
@@ -1990,11 +2334,12 @@ function updateNpcs(dt,t){
       n.wait-=dt;
       if(n.wait<=0){
         const a=Math.random()*6.28,d=18+Math.random()*52;
-        n.tx=n.homeX+Math.cos(a)*d;n.tz=n.homeZ+Math.sin(a)*d;n.wait=3.5+Math.random()*5;
+        n.tx=n.homeLx+Math.cos(a)*d;n.tz=n.homeLz+Math.sin(a)*d;n.wait=3.5+Math.random()*5;
       }
-      const dx=n.tx-n.x,dz=n.tz-n.z,dist=Math.hypot(dx,dz);
+      const dx=n.tx-n.lx,dz=n.tz-n.lz,dist=Math.hypot(dx,dz);
       if(dist>3){
-        n.x+=dx/dist*n.speed*dt;n.z+=dz/dist*n.speed*dt;
+        n.lx+=dx/dist*n.speed*dt;n.lz+=dz/dist*n.speed*dt;
+        n.x=isl.x+n.lx*cc-n.lz*ss;n.z=isl.z+n.lx*ss+n.lz*cc;
         n.yaw=Math.atan2(dx,dz);n.walkPhase+=dt*8.5;
         const sw=Math.sin(n.walkPhase)*0.55;
         parts.legL.rotation.x=sw;parts.legR.rotation.x=-sw;
@@ -2005,8 +2350,8 @@ function updateNpcs(dt,t){
         parts.armR.rotation.x=-Math.sin(t*1.4+n.walkPhase)*0.16;
       }
     }
-    n.body.position.set(n.x,groundAt(n.x,n.z).h,n.z);
-    n.body.rotation.y=n.yaw;
+    n.body.position.set(n.x,groundAt(n.x,n.z).h+isl.yOff,n.z);
+    n.body.rotation.y=n.yaw+isl.rot;
   }
 }
 function updateCreatures(dt,t){
@@ -2018,12 +2363,13 @@ function updateCreatures(dt,t){
       b.userData.wl.rotation.z=flap;b.userData.wr.rotation.z=-flap}
   }
   for(const w of creatures.whales){
-    const a=t*w.sp+w.ph;
-    w.group.position.set(w.cx+Math.cos(a)*w.r,w.h+Math.sin(t*0.34+w.ph)*13,w.cz+Math.sin(a)*w.r);
+    const a=t*w.sp+w.ph,wi=ISLANDS[w.islId];
+    w.group.position.set(wi.x+w.ox+Math.cos(a)*w.r,w.h+Math.sin(t*0.34+w.ph)*13,wi.z+w.oz+Math.sin(a)*w.r);
     w.group.rotation.y=-a+Math.PI;w.group.rotation.z=Math.sin(t*0.4+w.ph)*0.07;
   }
   for(const b of creatures.butterflies){
-    const x=b.cx+Math.sin(t*0.53+b.ph)*34,z=b.cz+Math.cos(t*0.41+b.ph*1.7)*34;
+    const bi=ISLANDS[b.islId];
+    const x=bi.x+b.ox+Math.sin(t*0.53+b.ph)*34,z=bi.z+b.oz+Math.cos(t*0.41+b.ph*1.7)*34;
     b.group.position.set(x,Math.max(groundAt(x,z).h,0)+9+Math.sin(t*2.3+b.ph)*3.4,z);
     b.group.rotation.y=Math.atan2(Math.cos(t*0.53+b.ph),-Math.sin(t*0.41+b.ph*1.7));
     const flap=Math.sin(t*19+b.ph)*0.95;b.wl.rotation.z=flap;b.wr.rotation.z=-flap;
@@ -2153,26 +2499,36 @@ function updateHud(dt){
   const near=Math.hypot(player.pos.x-isl.x,player.pos.z-isl.z)<isl.r*1.25;
   const hour=Math.floor(state.time*24),min=Math.floor((state.time*24-hour)*60);
   if(near&&!state.visited.includes(isl.id)){state.visited.push(isl.id);
-    banner(isl.name.toUpperCase(),'Islands visited '+visitedCount()+'/27');}
-  $('meta').innerHTML='<b>'+(near?isl.name:'Cloud Sea')+'</b><br>Islands <b>'+visitedCount()+'/27</b> · Crystals <b>'+
-    crystals.filter(c=>c.taken).length+'/36</b> · Photos <b>'+state.photos+'/9</b><br>Score <b>'+state.score+'</b> · '+
+    banner(isl.name.toUpperCase(),'ISLANDS LINKED '+linkedCount()+'/27 · visited '+visitedCount()+'/27');}
+  $('meta').innerHTML='<b>ISLANDS LINKED '+linkedCount()+'/27</b><br>'+(near?isl.name:'Cloud Sea')+
+    ' · Crystals <b>'+crystals.filter(c=>c.taken).length+'/36</b> · Photos <b>'+state.photos+'/9</b><br>Score <b>'+state.score+'</b> · '+
     String(hour).padStart(2,'0')+':'+String(min).padStart(2,'0')+' · '+state.weather+
-    (settings.muted?' · muted':'');
+    (settings.muted?' · muted':'')+
+    (state.quest<4?'<br>Side task '+(state.quest+1)+'/4: '+QUESTS[state.quest].title:'');
+  refreshObjective();
   const it=uiOpen?null:nearestInteractable();
   const prompt=$('prompt');
+  const rt2=roadTarget();
   if(it&&!dialogue){prompt.innerHTML='<b>'+(it.label.startsWith('mount')?'F':'E')+'</b>'+it.label;prompt.style.display='block'}
+  else if(dragonState.mounted&&rt2&&!uiOpen){
+    const d=Math.hypot(dragonState.pos.x-rt2.x,dragonState.pos.z-rt2.z);
+    if(blowActive){prompt.innerHTML='<b>BLOWING</b>'+rt2.name+' is shifting — shift left '+Math.round(shiftLeft(rt2))+'m';prompt.style.display='block'}
+    else if(d<=BLOW_RANGE){prompt.innerHTML='<b>Space</b>hold to BLOW '+rt2.name+' into the road';prompt.style.display='block'}
+    else{prompt.innerHTML='Next island: <b>'+rt2.name+'</b> — '+Math.round(d)+'m · follow the gold beacon';prompt.style.display='block'}
+  }
   else prompt.style.display='none';
   const speedEl=$('speed');
   if(dragonState.mounted){speedEl.style.display='block';
     speedEl.innerHTML='Wind dragon <b>'+Math.round(dragonState.speed*3.6)+'</b> km/h'}
   else if(player.gliding){speedEl.style.display='block';speedEl.innerHTML='Glider <b>209</b> km/h'}
   else speedEl.style.display='none';
-  const target=currentTarget();
-  if(target){marker.visible=true;marker.position.set(target.x,target.y-14,target.z);
-    const focus=dragonState.mounted?dragonState.pos:player.pos;
-    const dm=Math.round(Math.hypot(focus.x-target.x,focus.z-target.z));
-    $('objDist').textContent='◆ '+target.label+' — '+dm+'m'+(dragonState.mounted?' · flying':'');
-  }else{marker.visible=false;$('objDist').textContent=''}
+  const rt=roadTarget();
+  if(rt){marker.visible=true;marker.position.set(rt.x,rt.h+30,rt.z)}
+  else{
+    const target=currentTarget();
+    if(target){marker.visible=true;marker.position.set(target.x,target.y-14,target.z)}
+    else marker.visible=false;
+  }
   drawMinimap();drawCompass();
   /* atlas redraws on open/hover only — redrawing it per HUD tick saturates CPU */
 }
@@ -2191,8 +2547,10 @@ function updateCulling(dt){
   for(const f of creatures.birds)f.group.visible=Math.hypot(focus.x-f.group.position.x,focus.z-f.group.position.z)<1900;
   for(const j of creatures.jellies)j.group.visible=Math.hypot(focus.x-j.group.position.x,focus.z-j.group.position.z)<1600;
   for(const w of creatures.whales)w.group.visible=Math.hypot(focus.x-w.group.position.x,focus.z-w.group.position.z)<3200;
-  for(const b of creatures.butterflies)b.group.visible=Math.hypot(focus.x-b.cx,focus.z-b.cz)<900;
+  for(const b of creatures.butterflies){const bi=ISLANDS[b.islId];b.group.visible=Math.hypot(focus.x-(bi.x+b.ox),focus.z-(bi.z+b.oz))<900}
   for(const s of photoSpots)s.group.visible=Math.hypot(focus.x-s.x,focus.z-s.z)<1100;
+  for(const b of BRIDGES)if(b.group)b.group.visible=b.built&&
+    Math.hypot(focus.x-(b.ax+b.bx)/2,focus.z-(b.az+b.bz)/2)<3000;
   thermalGroup.visible=Math.hypot(focus.x,focus.z)<2100;
 }
 /* ---------- start: golden-hour hero vista, live title, one click to play ---------- */
@@ -2200,7 +2558,7 @@ const hadSave=loadGame();
 sun.castShadow=settings.shadow;
 /* composed spawn: rider foreground, dragon dominant right, village + bell tower
    centre, waterfall left, layered islets and wind routes on the horizon */
-player.camYaw=-0.3;player.camPitch=0.21;player.camDist=86;player.yaw=Math.PI-0.3;
+player.camYaw=0.62;player.camPitch=0.2;player.camDist=92;player.yaw=Math.PI+0.62;
 if(!hadSave){
   player.pos.set(12,groundAt(12,222).h,222);
   state.time=0.715;state.weather='clear';state.weatherTimer=170;
@@ -2216,14 +2574,43 @@ function closeTitle(){
   const el=$('titleScreen');el.style.opacity='0';
   setTimeout(()=>el.remove(),480);
   refreshObjective();hudTimer=0;
-  if(!shot)banner('TASK '+(Math.min(state.quest,3)+1)+'/4 — '+(QUESTS[state.quest]?QUESTS[state.quest].title:'Free Flight'),
-    'Follow the gold beacon · press F beside your dragon to fly');
+  if(!shot){const rt=roadTarget();
+    banner(rt?'BLOW THE ISLANDS INTO A ROAD':'THE SKY ROAD IS COMPLETE',
+      rt?'ISLANDS LINKED '+linkedCount()+'/27 · mount your dragon (F) and blow '+rt.name+' into the gold ring':
+         '27/27 islands linked — walk the road end to end');}
 }
 $('btnPlay').addEventListener('click',closeTitle);
 addEventListener('keydown',e=>{
   if(titleOpen&&(e.key==='Enter'||e.key===' ')){e.preventDefault();closeTitle()}
 });
 if(hadSave)$('btnPlay').textContent='CONTINUE';
+function stageRoad(nLinked,partial){
+  /* pentaskan keadaan jalan untuk screenshot/QA: nLinked pulau pertama rantai
+     terkunci di slot + jembatan, target berikut bergeser sebagian (partial 0..1) */
+  ROAD_ORDER.forEach((id,idx)=>{
+    const isl=ISLANDS[id];
+    if(idx<nLinked){
+      isl.linked=true;isl.x=isl.slotX;isl.z=isl.slotZ;isl.rot=isl.slotRot;isl.vel=0;
+    }else if(idx===nLinked&&partial>0){
+      isl.linked=false;
+      isl.x=lerp(isl.homeX,isl.slotX,partial);isl.z=lerp(isl.homeZ,isl.slotZ,partial);
+      isl.rot=isl.slotRot*partial;isl.vel=240;
+      isl.leanX=0.02;isl.leanZ=-0.026;isl.yOff=6;
+    }else{
+      isl.linked=false;isl.x=isl.homeX;isl.z=isl.homeZ;isl.rot=0;isl.vel=0;
+    }
+    isl.leanX=idx===nLinked?isl.leanX:0;isl.leanZ=idx===nLinked?isl.leanZ:0;
+    if(idx!==nLinked)isl.yOff=0;
+    applyIslandTransform(isl);
+  });
+  for(const b of BRIDGES){
+    const on=ISLANDS[b.isl].linked;
+    b.built=on;b.buildT=on?1:0;
+    if(b.group){b.group.visible=on;b.group.scale.z=1}
+  }
+  state.roadDone=nLinked>=27;
+  refreshObjective();hudTimer=0;
+}
 if(shot){
   state.tutorialDone=true;showTutorial();closeTitle();
   const stageProgress=(quest,crystalCount,photoCount,visitedIds,score)=>{
@@ -2231,7 +2618,38 @@ if(shot){
     crystals.slice(0,crystalCount).forEach(c=>{c.taken=true;c.mesh.visible=false;c.halo.visible=false});
     refreshObjective();
   };
-  if(shot==='cover'||shot==='spawn'){
+  if(shot==='road'||shot==='midshift'){
+    /* MEKANIK: Mushroom tersambung+jembatan, Ruins mid-shift ditiup naga dominan */
+    stageProgress(0,3,0,[0,1],330);stageRoad(2,0.52);
+    const rt=roadTarget();
+    dragonState.mounted=true;dragonState.perched=false;dragonState.speed=180;dragonState.flap=1.2;
+    dragon.userData.parts.legs.forEach(l=>l.rotation.x=0.85);
+    dragonState.pos.set(rt.x+760,215,rt.z+560);
+    dragonState.yaw=Math.atan2(rt.x-dragonState.pos.x,rt.z-dragonState.pos.z);
+    forceBlow=true;
+    player.camYaw=dragonState.yaw+Math.PI-(shot==='road'?0.62:0.34);
+    player.camPitch=shot==='road'?0.13:0.1;
+    player.camDist=shot==='road'?330:255;
+    state.time=0.715;state.weather='clear';
+    setTimeout(()=>banner('BLOWING ANCIENT RUINS INTO THE ROAD',
+      'ISLANDS LINKED 2/27 · hold Space — the island shifts into the gold ring',60000),350);
+  }else if(shot==='maproad'){
+    stageProgress(1,7,2,[0,1,5,12,22,26,16,20],1240);stageRoad(9,0.35);
+    state.time=0.715;toggleMap();
+  }else if(shot==='finale-road'){
+    stageProgress(4,19,6,ROAD_ORDER.slice(),4200);stageRoad(27,0);
+    state.finished=true;state.lanterns=5;
+    festivalLanterns.forEach(m=>m.emissiveIntensity=1.8);
+    dragonState.mounted=true;dragonState.perched=false;dragonState.speed=265;dragonState.flap=0.9;
+    dragon.userData.parts.legs.forEach(l=>l.rotation.x=0.85);
+    dragonState.pos.set(2350,760,2450);
+    dragonState.yaw=Math.atan2(-2350,-2450);
+    player.camYaw=dragonState.yaw+Math.PI-0.5;player.camPitch=0.34;player.camDist=1500;
+    state.time=0.72;state.weather='clear';
+    setTimeout(()=>{banner('THE SKY ROAD IS COMPLETE — 27/27 ISLANDS LINKED',
+      'Every island blown into one road of bridges · Score 4200',60000);
+      launchFireworks();setInterval(launchFireworks,2100)},500);
+  }else if(shot==='cover'||shot==='spawn'){
     /* the real first frame after PLAY, golden hour */
   }else if(shot==='vista'){
     /* dragon flight over the archipelago, wind routes + layered islands */
@@ -2241,13 +2659,13 @@ if(shot){
     dragonState.pos.set(560,330,620);dragonState.yaw=Math.atan2(-560,-620);
     player.camYaw=dragonState.yaw+Math.PI-0.92;player.camPitch=0.08;player.camDist=205;
     state.time=0.72;state.weather='clear';
-    setTimeout(()=>banner('WIND ROUTE OPEN','Ride the gold route ribbons and thermals between 27 islands',60000),350);
+    setTimeout(()=>banner('BLOW THE ISLANDS INTO A ROAD','Hold Space facing the gold beacon — ISLANDS LINKED '+linkedCount()+'/27',60000),350);
   }else if(shot==='quest'||shot==='village'){
     /* village quest: readable English dialogue, dragon landed behind */
     stageProgress(0,2,0,[0,1],80);state.herbs=1;refreshObjective();
     player.pos.set(9,groundAt(9,94).h,94);
     player.camYaw=0.14;player.camPitch=0.17;player.camDist=60;state.time=0.715;
-    const sari=npcByName('Healer Sari');sari.x=19;sari.z=76;sari.homeX=19;sari.homeZ=76;
+    const sari=npcByName('Healer Sari');sari.lx=19;sari.lz=76;sari.homeLx=19;sari.homeLz=76;sari.tx=19;sari.tz=76;
     setTimeout(()=>showDialogue(sari,[
       'Please pick 3 glowing sky leaves around the village for my remedy.',
       'Follow the gold beacon — then your dragon can carry you to the Sky Lighthouse.']),500);
@@ -2275,8 +2693,10 @@ if(shot){
 let lastTime=performance.now(),elapsed=0,firstFrame=true,frozen=false;
 function loop(now){
   requestAnimationFrame(loop);
-  if(frozen)return;
-  const dt=Math.min(0.1,(now-lastTime)/1000);lastTime=now;elapsed+=dt;
+  if(frozen){lastTime=now;return}
+  /* clamp dua sisi: timestamp rAF headless bisa < performance.now() awal ->
+     dt negatif raksasa meledakkan kecepatan naga/pulau (ditemukan QA v2) */
+  const dt=clamp((now-lastTime)/1000,0,0.1);lastTime=now;elapsed+=dt;
   const t=elapsed;
   if(!uiOpen){
     updatePlayer(dt,t);
@@ -2285,6 +2705,7 @@ function loop(now){
   }else{
     updateDragon(0,t);
   }
+  updateRoad(uiOpen?0:dt,t);
   updateCreatures(dt,t);
   updateBursts(dt);updateStreaks(dt);
   updateSky(dt,t);
@@ -2299,12 +2720,18 @@ function loop(now){
     /* live title carries the welcome; PLAY banner names the first task */
   }
 }
+for(const isl of ISLANDS)applyIslandTransform(isl);
+refreshObjective();
 updateCulling(1);
 requestAnimationFrame(loop);
 /* QA hooks / audit (juga berguna untuk pemain yang penasaran) */
 window.__AERALIS__={
   state,player,dragonState,ISLANDS,npcs,crystals,photoSpots,
-  audit:()=>({islands:ISLANDS.length,npcs:npcs.length,crystals:crystals.length,
+  audit:()=>({islands:ISLANDS.length,linked:linkedCount(),
+    nextIsland:roadTarget()?roadTarget().name:null,
+    shiftLeft:roadTarget()?Math.round(shiftLeft(roadTarget())):0,
+    bridgesBuilt:BRIDGES.filter(b=>b.built).length,blowActive,
+    npcs:npcs.length,crystals:crystals.length,
     photos:photoSpots.length,quest:state.quest,score:state.score,visited:visitedCount(),
     drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
     playerPos:[player.pos.x,player.pos.y,player.pos.z],mounted:dragonState.mounted,
@@ -2316,6 +2743,24 @@ window.__AERALIS__={
   fastTravel:id=>fastTravel(ISLANDS[id]),
   setTime:v=>{state.time=v},setWeather:v=>{state.weather=v},
   mount:()=>{if(!dragonState.mounted)toggleMount()},
+  stageRoad,roadTarget,linkedCount,shiftLeft,
+  setForceBlow:v=>{forceBlow=!!v},
+  roadState:()=>{const rt=roadTarget();return{linked:linkedCount(),
+    next:rt?rt.name:null,nextId:rt?rt.id:null,
+    shiftLeft:rt?Math.round(shiftLeft(rt)):0,blowActive,
+    targetPos:rt?[Math.round(rt.x),Math.round(rt.z)]:null,
+    slotPos:rt?[Math.round(rt.slotX),Math.round(rt.slotZ)]:null,
+    bridges:BRIDGES.filter(b=>b.built).length,mounted:dragonState.mounted,
+    keysSpace:!!keys[' '],mouseBlow,forceBlow,
+    distToTarget:rt?Math.round(Math.hypot(dragonState.pos.x-rt.x,dragonState.pos.z-rt.z)):null,
+    yaw:+dragonState.yaw.toFixed(3),
+    facingDot:rt?+((Math.sin(dragonState.yaw)*(rt.x-dragonState.pos.x)+Math.cos(dragonState.yaw)*(rt.z-dragonState.pos.z))/Math.max(1,Math.hypot(rt.x-dragonState.pos.x,rt.z-dragonState.pos.z))).toFixed(3):null,
+    hud:document.getElementById('objKicker').textContent}},
+  poseDragonAtTarget:(dist,height)=>{const rt=roadTarget();if(!rt)return null;
+    dragonState.mounted=true;dragonState.perched=false;
+    dragonState.pos.set(rt.x+(dist||800),height||230,rt.z+(dist||800)*0.72);
+    dragonState.yaw=Math.atan2(rt.x-dragonState.pos.x,rt.z-dragonState.pos.z);
+    dragonState.speed=0;return rt.name},
   interact,talk:name=>talkTo(npcByName(name)),
   completeQuestForTest:()=>{ /* hanya untuk uji otomatis alur tamat */
     if(state.quest===0){state.herbs=3;talkTo(npcByName('Healer Sari'));advanceDialogue();advanceDialogue()}

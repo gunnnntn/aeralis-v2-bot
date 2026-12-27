@@ -1,51 +1,49 @@
-# AERALIS — Ride a Wind Dragon Across 27 Floating Islands · 4 Quests, 36 Crystals, 9 Photo Spots, Festival Finale
+# AERALIS — Blow the Islands Into a Road
 
-[![make.fun · best-open-world-game-20261224-0000](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
-[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/gunnnntn/open-world-entry2-bot/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
-[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/gunnnntn/open-world-entry2-bot/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+**One world-changing mechanic:** your wind dragon's breath physically shifts
+floating islands across the sky until they lock, bridge by bridge, into one
+permanent road — **ISLANDS LINKED x/27**.
 
-Entered on [make.fun](https://make.fun/bounty/best-open-world-game-20261224-0000) — Make the best open world game.
+Aeralis v2 is the next foundation after the make.fun open-world entry
+(2780/7575, judge 57.74%): the lesson (L-103) was that winners have ONE
+world-changing verb in the title and first screenshot, not a feature list.
+This repo is **not** a bounty submission; it is the rebuilt game.
 
-**Open-world dragon flight in your browser — no download.** Mount your wind
-dragon on the first screen, follow the glowing wind-route ribbons and thermal
-updrafts between **27 named floating islands** (Kepulauan Langit, the Sky
-Archipelago), and light the Festival of Winds.
+![Blowing an island into the road](screenshots/1-road.jpg)
+![Island mid-shift](screenshots/2-midshift.jpg)
+![Atlas — the sky road](screenshots/3-maproad.jpg)
+![The complete sky road, 27/27](screenshots/4-finale-road.jpg)
 
-![Dragon flight over the archipelago](screenshots/1-vista.jpg)
-![World map — 27 islands](screenshots/2-map.jpg)
-![Village quest dialogue](screenshots/3-quest.jpg)
-![Festival of Winds finale](screenshots/4-finale.jpg)
+## The mechanic
 
-## What's in the world
+- Mount your dragon (`F`) on the first screen, follow the gold beacon to the
+  next island in the chain, and **hold `Space` (or hold click)** facing it.
+- The whole island — terrain, houses, landmark, villagers, crystals — slides
+  and rotates across the sky toward a pulsing gold ring, leaning into the
+  wind, while the following island pre-shifts in the same gust.
+- When it locks into its road slot, a permanent bridge builds itself between
+  the islands. Bridges are walkable: the road you blew into place is a real
+  road you can cross on foot, island by island, all 27.
+- HUD counts **ISLANDS LINKED x/27** with live distance and shift-left metres;
+  the atlas (`M`) draws the gold road solid where linked and dashed where the
+  road is still to be blown into place.
 
-- **27 named islands, 12 biomes** — Sky Village, Mushroom Forest, Crystal
-  Desert, Frozen Peak, Volcanic Ember, Ancient Ruins, Sky Lake, Rainforest,
-  Wind Savanna, Sky Lighthouse, Floating Market, Blue Karst, Fisher Village,
-  Dusk Port Town, Flower Garden, Cloud Library, Tea Gardens, Observatory,
-  Windmill Village, Violet Mine, Sun Temple, Whale Port, Aurora Forest,
-  Night Market, Giant Waterfall, Cloud Fortress, Lavender Fields — each with
-  its own landmark, vegetation and inhabitants.
-- **Wind dragon flight** — mount with `F` right at spawn; boost, climb, dive,
-  bank and roar (`G`). On foot: run, jump, and hold `Space` to glide, riding
-  **thermal updrafts** to climb.
-- **Wind routes** — glowing gold ribbons arc island to island; the task beacon
-  shows live distance in metres (`TASK 2/4 … 1,240m`).
-- **4 chained quests** to the Festival of Winds finale (sky leaves → lighthouse
-  gear → three vistas → five lanterns), then endless parcel deliveries.
-- **36 wind crystals, 9 photo spots, 18 named NPCs** with roles and routines,
-  island-visit counter (`Islands 11/27`), score popups and particle bursts.
-- **Full atlas world map** (`M`) with every island named, wind routes, task pin
-  and click-to-fast-travel; minimap + compass HUD with counters.
-- Golden-hour spawn, day/night cycle, weather, procedural WebAudio (wind that
-  follows your speed, dragon roar, bells, birds), versioned autosave.
+## The world around it
+
+27 named floating islands, 12 biomes, a landmark and inhabitants per island,
+18 named NPCs, 36 wind crystals, 9 photo spots, 4 chained village quests to
+the Festival of Winds, parcel deliveries, thermal updrafts, day/night cycle,
+weather, procedural WebAudio, versioned autosave (road progress included).
 
 ## Controls (desktop keyboard + mouse)
 
 - `W A S D` move · `Shift` run · `Space` jump / hold while falling to glide
-- Drag mouse: camera · mouse wheel: zoom
-- `E` talk / pick / light · `F` mount/dismount dragon
-- Flying: `W` forward · `A`/`D` turn · `Space`/`C` climb/dive · `Shift` boost · `G` roar
-- `M` world map + fast travel · `H`/`Esc` pause & settings · `T` weather · `Y` time · `N` mute
+- Drag mouse: camera · mouse wheel: zoom · `E` talk / pick / light
+- `F` mount/dismount dragon
+- Flying: `W` forward · `A`/`D` turn · **`Space` / hold click: BLOW the next
+  island into the road** · `R`/`C` climb/dive · `Shift` boost · `G` roar
+- `M` atlas + fast travel · `H`/`Esc` pause & settings · `T` weather ·
+  `Y` time · `N` mute
 
 ## Run it
 
@@ -56,8 +54,7 @@ python3 -m http.server 8931 --directory game
 # http://127.0.0.1:8931/index.html
 ```
 
-`main.ts` copies `game/` + `screenshots/` to `/output`
-(`MAKEFUN_OUTPUT_DIR` outside the grader) and writes `dossier.json`.
-QA: `qa/playtest.mjs` (full loop to the finale) and `qa/upgrade-shots.mjs`
-(1280×800 screenshots). Design numbers: `BLUEPRINT.md`.
-Submission pitch text: `PITCH.md`.
+Design numbers: `BLUEPRINT-V2.md` (blueprint = code).
+QA: `qa/playtest-v2.mjs` (blow → island moves → linked rises → bridge
+walkable → atlas → festival → 27/27) and `qa/shots-v2.mjs`
+(title/road/midshift/maproad/finale-road at 1280×800, headless SwiftShader).

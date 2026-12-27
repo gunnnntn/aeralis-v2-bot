@@ -103,9 +103,9 @@ pulau, quest/kristal/foto/visited/skor. Settings `aeralis.v2.settings.v1`.
 
 ## Screenshot plan (bukti asli headless SwiftShader 1280×800)
 
-1. `road` — vista mekanik: naga dominan meniup, 3 pulau tersambung +
+1. `road` — vista mekanik: naga dominan meniup, 1 jembatan tersambung +
    jembatan terlihat, pulau target mid-shift miring + kerucut angin,
-   HUD `ISLANDS LINKED 4/27` terbaca. Penasaran 1 detik, bukan dashboard.
+   HUD `ISLANDS LINKED 2/27` (Mushroom tersambung, Ruins mid-shift) terbaca. Penasaran 1 detik, bukan dashboard.
 2. `midshift` — dekat pulau sedang bergeser: lean, ring slot, garis rute,
    isi pulau (rumah/pohon) ikut bergerak, tidak clip/melayang salah.
 3. `maproad` — atlas: rantai jalan sebagian tersambung emas solid,
